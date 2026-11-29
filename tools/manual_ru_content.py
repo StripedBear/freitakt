@@ -612,10 +612,13 @@ AUTOSTART включает Bluetooth через 5 с после старта. Е
 <p>Используйте после экрана сбоя, повторяющихся перезагрузок или пустого экрана.</p>
 {{/screen}}
 <h3 id="stock">Возврат на заводскую прошивку M-VAVE</h3>
+<div class="warn"><b>ВАЖНО: используйте V15 с The Firmware Hub, а НЕ V16 с m-vave.com.</b> На сайте M-VAVE теперь есть только V16,
+а V16 <b>не ставится</b> поверх FREITAKT через M-UPGRADE: обновление обрывается до записи (таймаут, ошибка 258),
+и кажется, что FM-1 «не определяется». Ничего не стирается. Прямой откат на V16 пока не поддерживается.</div>
 <ol>
-<li>Скачайте с <span class="mono">www.m-vave.com/download</span> программу <b>M-UPGRADE</b> (Downloads → PC Software) и официальную прошивку <b>FM-1 V15</b> (PC Firmware).</li>
-<li>Подключите FM-1 кабелем USB с данными (при проблемах — в SAFE START) и прошейте V15 через M-UPGRADE.
-Можно также выбрать <i>Return to official V15</i> в веб-установщике Hortator.</li>
+<li>Подключите FM-1 кабелем USB с данными (если не отвечает — включите с зажатой SEQ, SAFE START).</li>
+<li>Откройте <span class="mono">thefirmwarehub.com/#official</span> в Chrome или Edge и нажмите <b>Back to official V15</b>.</li>
+<li>С V15 можно обновиться до V16 через M-UPGRADE (<span class="mono">www.m-vave.com/download</span>) или снова поставить FREITAKT.</li>
 </ol>
 <h3 id="never">Что никогда не меняется</h3>
 <ul>

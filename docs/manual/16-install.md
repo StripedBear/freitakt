@@ -32,7 +32,7 @@ fm1_install.py --info [--port NAME]
 - `--info` only reads the FM-1's identity.
 - It finishes an interrupted update if the FM-1 is still in update mode.
 - It refuses a package without the Felucca loader marker unless `--force`.
-- Installing M-VAVE's `FM-1.fwsc` (V15) goes back to stock.
+- Installing M-VAVE's `FM-1.fwsc` **V15** goes back to stock. V16 is refused (see below).
 - Exit codes: 0 done, 1 cancelled or error, 2 bad arguments or package, 3 FM-1 not found, 4 connection lost, 5 timeout, 6 wrong model or identity after install.
 
 ### Names on USB
@@ -55,7 +55,12 @@ Use it after a `FELUCCA CRASH` screen, repeated restarts or a blank screen.
 
 ## Back to the official firmware
 
-Use M-VAVE's updater **M-UPGRADE** from <https://www.m-vave.com/download> (Downloads, PC Software, M-UPGRADE) with the official firmware (PC Firmware, FM-1 V15), or the installer's *Return to official V15*.
+> **⚠ Use V15 from The Firmware Hub, NOT V16 from m-vave.com.** M-VAVE's site now only offers V16, and V16 cannot be installed over FREITAKT with M-UPGRADE: the update stops before writing anything (timeout, error 258) and the FM-1 looks "not recognized". Nothing is erased.
+
+1. Open <https://thefirmwarehub.com/#official> in Chrome or Edge and press **Back to official V15** (M-VAVE's own V15, unchanged).
+2. From V15, update to V16 with M-UPGRADE if you want, or install FREITAKT again.
+
+If the FM-1 does not respond, hold **SEQ** while powering on (SAFE START) and use the same page. A direct way back to V16 is not supported yet.
 
 ## Recovery from a Mac
 

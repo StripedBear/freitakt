@@ -41,8 +41,18 @@ FREITAKT cannot read projects saved by the 8-track Hortator (different format).
 3. Open `FREITAKT-installer.html` in Chrome or Edge, connect the FM-1, click **Install**, allow MIDI access.
    Do not unplug the cable until it says Done.
 
-**Going back:** hold **SEQ** while powering on → SAFE START → install the official firmware with
-M-VAVE's updater (M-UPGRADE, firmware V15) from <https://www.m-vave.com/download>.
+> [!WARNING]
+> **Going back to the official firmware: use V15 from The Firmware Hub, NOT V16 from m-vave.com.**
+> M-VAVE's site now only offers **V16**, and V16 **cannot** be installed over FREITAKT with M-UPGRADE:
+> the update stops before writing anything (timeout, error 258) and the FM-1 looks "not recognized".
+> Nothing is erased. Go back like this:
+> 1. Open <https://thefirmwarehub.com/#official> in Chrome or Edge.
+> 2. Press **Back to official V15** (M-VAVE's own V15, unchanged).
+> 3. From V15 you can then update to V16 with M-UPGRADE, or install FREITAKT again.
+>
+> If the FM-1 does not respond, hold **SEQ** while powering on (SAFE START) and use the same page.
+> A direct way back to V16 is not supported yet.
+
 Full recovery steps (also for a crashed device): [docs/RECOVERY.md](docs/RECOVERY.md).
 
 ## Manual

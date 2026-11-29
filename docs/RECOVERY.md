@@ -36,7 +36,8 @@ written.
   ls -l ~/jl-uboot-tool/data/loaderblobs/usb/wl82loader.bin
   ```
 
-- M-VAVE's stock firmware file `FM-1.fwsc` (V15) from <https://www.m-vave.com/download>. Check it:
+- M-VAVE's stock firmware file `FM-1.fwsc` **V15**. m-vave.com now only offers V16, which this tool refuses; V15 is
+  `sdk/firmware/FM-1_015.fwsc` in M-VAVE's repository <https://github.com/m-vave/fm1_open> (save it as `FM-1.fwsc`). Check it:
 
   ```
   shasum -a 256 ~/Downloads/FM-1.fwsc

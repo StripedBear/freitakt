@@ -610,10 +610,13 @@ autostart is skipped; in safe mode Bluetooth does not start.</p>
 <p>Use it after a crash screen, repeated reboots or a blank screen.</p>
 {{/screen}}
 <h3 id="stock">Returning to the stock M-VAVE firmware</h3>
+<div class="warn"><b>IMPORTANT: use V15 from The Firmware Hub, NOT V16 from m-vave.com.</b> M-VAVE's site now only offers V16,
+and V16 <b>cannot</b> be installed over FREITAKT with M-UPGRADE: the update stops before writing anything (timeout, error 258)
+and the FM-1 looks “not recognized”. Nothing is erased. A direct way back to V16 is not supported yet.</div>
 <ol>
-<li>Download <b>M-UPGRADE</b> (Downloads → PC Software) and the official <b>FM-1 V15</b> firmware (PC Firmware) from <span class="mono">www.m-vave.com/download</span>.</li>
-<li>Connect the FM-1 with a USB data cable (if there are problems, in SAFE START) and flash V15 with M-UPGRADE.
-You can also choose <i>Return to official V15</i> in the Hortator web installer.</li>
+<li>Connect the FM-1 with a USB data cable (if it does not respond, hold SEQ while powering on — SAFE START).</li>
+<li>Open <span class="mono">thefirmwarehub.com/#official</span> in Chrome or Edge and press <b>Back to official V15</b>.</li>
+<li>From V15 you can update to V16 with M-UPGRADE (<span class="mono">www.m-vave.com/download</span>), or install FREITAKT again.</li>
 </ol>
 <h3 id="never">What never changes</h3>
 <ul>
