@@ -137,7 +137,8 @@ export function renderTrack(tr, span, opt = {}) {
     const legato = gated && !!held && slideIn;
     if (held) { held.off = at; held = null; }
     const next = steps[(g.idx + 1) % len] ?? { flags: 0 };
-    if (amode) { // ARP / RTRG: the roll through this step and the TIE steps after it
+    if (amode) { // ARP / RTRG: the roll through this step, the TIE steps after it and NLEN's empty steps
+      let aleft = nlen - 1; // (INF: Infinity)
       const rate = ARATE_D[clamp(ap.rate | 0, 0, 6)], agate = clamp(ap.gate ?? 50, 1, 100), fade = clamp(ap.fade | 0, -64, 63);
       const dir = clamp(ap.dir | 0, 0, 3), rng4 = clamp(ap.range ?? 1, 1, 4);
       // ARP1 on CHORD: the machine's own shape and INV, not ARP's CHORD)
@@ -168,7 +169,12 @@ export function renderTrack(tr, span, opt = {}) {
         rt += iv;
         while (alive && rt >= end) { // the step ended: a TIE after it carries the roll on
           const nx = grid[j + 1];
-          if (!nx || !(steps[nx.idx]?.flags & STEP_TIE) || nx.start >= span) { alive = false; break; }
+          if (!nx || nx.start >= span) { alive = false; break; }
+          const nf = steps[nx.idx]?.flags | 0;
+          if (!(nf & STEP_TIE)) {
+            if ((nf & STEP_ON) || aleft <= 0) { alive = false; break; }
+            aleft--;
+          }
           j++;
           end = nx.start + nx.len;
         }

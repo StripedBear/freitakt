@@ -516,6 +516,10 @@ static int32_t roll_begin(track_t *t, int32_t nt, uint32_t *vel)
     v = roll_vel(&t->ar);
     *vel = (uint32_t)(v < 1 ? 1 : v);
     t->ar.k = 1;
+    {                                                /* NLEN (ACID SAMPL CHORD): the roll goes on that many steps */
+        uint32_t nl = nlen_steps(t);
+        t->ar.left = (uint8_t)(nl == NL_INF ? 255u : nl - 1u);
+    }
     roll_next(&t->ar, t, step_samples(t, trk_period(t, t->seq_rem), t->seq_cnt));
     ar_glen = roll_gate(&t->ar, (uint32_t)t->ar.at);
     chord_one = (uint8_t)(t->ar.arp == 1u && voice_model(t) == DM_CHORD);   /* (ARP1 on CHORD: one note a hit) */
@@ -631,8 +635,9 @@ static void step_fire(track_t *t, uint32_t len_s)
     uint32_t vel, a;
     int32_t nt;
     t->rat_off = 0;                                 /* (a nudged hit's roll: its callers set where it began) */
-    if (!s->tie)
-        t->ar.on = 0;                               /* ARP / RTRG: a roll goes on through TIE steps only */
+    if (!s->tie && s->on)
+        t->ar.on = 0;                               /* ARP / RTRG: a roll goes on through TIE steps and its NLEN's
+                                                     * empty steps (the step change counted them) */
     if ((rp.on >> trk_index(t)) & 1u) {             /* REPEAT STEP holds the track: its steps paused */
         t->rat_n = 0;
         t->ar.on = 0;
@@ -1432,8 +1437,14 @@ static void seq_tick(track_t *t, uint32_t n)
             continue;
         }
         t->mic = 0;
-        if (!t->step[t->seq_idx].tie)
-            t->ar.on = 0;                           /* ARP / RTRG: the roll's step ended (a TIE: it goes on) */
+        if (t->ar.on && !t->step[t->seq_idx].tie) {   /* ARP / RTRG: the roll's step ended (a TIE: it goes on; */
+            if (!t->step[t->seq_idx].on && t->ar.left) {   /* an empty step within NLEN: on, counted) */
+                if (t->ar.left != 255u)
+                    t->ar.left--;
+            } else {
+                t->ar.on = 0;
+            }
+        }
         late = t->step[t->seq_idx].micro > 0 && !(t->rskip && t->rskip_idx == t->seq_idx);
         motion_step(t, t->seq_idx, late ? MS_REL | MS_MOT : MS_ALL);   /* motion.c: its knobs at this step (before
                                                      * the hit; a late hit's locks at the hit) */

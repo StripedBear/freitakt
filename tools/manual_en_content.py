@@ -427,7 +427,7 @@ Not lockable: types (filter, insert) and global parameters. A knob that cannot b
 <h3 id="arpseq">ARP and RTRG in the sequencer</h3>
 <p><b>RTRG</b> (retrigger) is a roll of a single hit over the whole step at the RATE frequency. <b>ARP1</b> (only ACID, SAMPL, FM, SKIN, CHORD; on CHORD it uses the notes of its own chord) plays the CHORD chord
 from the step's note in direction DIR over RANGE octaves. <b>ARP2</b> is a classic arpeggiator over the keys held in KEYS mode; on a step (a single note) it sounds like ARP1.
-The old ARP value in projects opens as ARP1; on drums ARP1/ARP2 sound like RTRG. A roll lasts from the hit to the end of the step (including TIE) or to the next hit, and replaces RATCH.
+The old ARP value in projects opens as ARP1; on drums ARP1/ARP2 sound like RTRG. A roll lasts from the hit to the end of the step (including TIE) or to the next hit, and replaces RATCH. The NLEN knob (KNOB 3 on SOUND 1 for ACID, SAMPL and CHORD) stretches a roll over several steps: with NLEN 4 the arpeggio / retrigger runs for 4 steps across empty steps, with INF until the next hit. A hit inside NLEN ends the roll and starts its own.
 RATE is calculated from the track's step length (with swing and FIT). FADE fades the repeats out or in. All ARP parameters can be locked per step.</p>
 <h3 id="leds">Key LEDs</h3>
 <table><thead><tr><th>State</th><th>White (steps)</th><th>Black 1–6</th></tr></thead><tbody>

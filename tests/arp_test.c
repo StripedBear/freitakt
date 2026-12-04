@@ -112,6 +112,31 @@ static void rtrg_rates(void)
     trk[0].p[P_ARATE] = 6;                            /* 1/32: 2 a 1/16 step */
     run(4u * BEAT - CTL);
     check("RTRG: a plain step's roll ends with it (2 steps at 1/32: 4 hits)", H_n == 4u);
+    fresh(DM_ACID);
+    trk[0].step[0].on = 1;                            /* NLEN 4: the roll goes on through 3 empty steps */
+    trk[0].p[P_NLEN] = 3;
+    trk[0].p[P_ARATE] = 4;                            /* 1/16 */
+    run(4u * BEAT - CTL);
+    ok = H_n == 4u;
+    fresh(DM_ACID);
+    trk[0].step[0].on = 1;                            /* .. a hit inside it ends it (step 2: its own 4) */
+    trk[0].step[2].on = 1;
+    trk[0].p[P_NLEN] = 3;
+    trk[0].p[P_ARATE] = 4;
+    run(4u * BEAT - CTL);
+    ok &= H_n == 6u;
+    fresh(DM_ACID);
+    trk[0].step[0].on = 1;                            /* .. INF: to the next hit (none: the bar, round the loop) */
+    trk[0].p[P_NLEN] = 12;
+    trk[0].p[P_ARATE] = 4;
+    run(4u * BEAT - CTL);
+    check("RTRG: NLEN 4 rolls on 4 steps, a hit inside ends it, INF: until a hit", ok && H_n == 16u);
+    fresh(DM_K808);
+    trk[0].step[0].on = 1;                            /* a drum: no NLEN knob, a stale NLEN does nothing */
+    trk[0].p[P_NLEN] = 3;
+    trk[0].p[P_ARATE] = 4;
+    run(4u * BEAT - CTL);
+    check("RTRG: a drum's roll ignores NLEN (1 step: 1 hit at 1/16)", H_n == 1u);
     fresh(DM_K808);
     trk[0].step[0].on = 1;
     trk[0].step[0].rat = 3;                           /* RATCH 4 */

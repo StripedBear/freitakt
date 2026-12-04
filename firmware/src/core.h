@@ -177,6 +177,7 @@ typedef struct {
     int8_t nt, fade;             /* the note (ARP1's root), FADE as at the hit */
     uint8_t rate, gate;          /* RATE, GATE as at the hit */
     uint8_t dir, chord, range;   /* ARP's DIR CHORD RANGE as at the hit */
+    uint8_t left;                /* a step's roll: the empty steps it goes on through (NLEN - 1; 255: until a hit) */
     int32_t at;                  /* the next repeat: samples into the playing step (as rat_off; the KEYS': from now) */
     uint32_t fr;                 /* .. its remainder (repeats spaced exactly: roll_next) */
     uint32_t rng;                /* ARP RND's random sequence, reseeded at PLAY */
