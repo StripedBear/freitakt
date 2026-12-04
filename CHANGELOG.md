@@ -5,6 +5,12 @@ released yet are listed under Unreleased.
 
 ## Unreleased
 
+## FREITAKT 1.0.2 - 2026-12-04
+
+- **Long arpeggios**: on ACID, SAMPL and CHORD the NLEN knob now stretches an ARP / RTRG roll over several steps
+  (NLEN 4: the roll runs on through 4 steps, INF: until the next hit). A hit inside the length starts its own roll.
+  Drums are unchanged. The editor's MIDI export plays it the same way.
+
 ## 1.0.1 - 2026-11-03
 
 - **Newer FM-1s save again**: FM-1s sold recently come with a different flash chip of the same size. Hortator now
