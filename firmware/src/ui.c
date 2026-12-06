@@ -140,8 +140,12 @@ static struct {
 } ui;
 /* a knob turned on column c: its value inverted (a cell, a LIST row) until HOT_MS after the last turn (real time, not
  * frames: ui_draw) */
-#define HOT_MS 3000u
+#define HOT_MS 1500u
 #define HOT_TICKS (HOT_MS * 1000u * FM1_TICKS_PER_US)
+/* the session outlives its popup: a turn of the same knob on the same thing within KP_KEEP_MS of the last one goes on
+ * with it (its "before" kept), so OCT- (the popup up again) still puts back what it was before the first turn */
+#define KP_KEEP_MS 5000u
+#define KP_KEEP_TICKS (KP_KEEP_MS * 1000u * FM1_TICKS_PER_US)
 static void hot_touch(uint32_t c)
 {
     ui.hot_col = (uint8_t)c;
@@ -174,6 +178,7 @@ static struct {
     uint8_t nsi[16];             /* KP_NOTE: their step numbers */
     int16_t k[8u + SENV_N];      /* KP_MODEL: the SOUND knobs before (as the PRESETS audition keeps them) */
     uint32_t t0;                 /* the last turn (or OCT-), as hot_t0 */
+    uint8_t keep;                /* gone on its timeout (nothing else in between): its session goes on (KP_KEEP_MS) */
     uint32_t nsig, vsig, msig;   /* the name's, the value's and the message's rows shown */
 } kp;
 static void kp_close(void)                           /* the popup gone: the screen under it whole */
@@ -181,6 +186,7 @@ static void kp_close(void)                           /* the popup gone: the scre
     if (kp.on)
         ui.force = 1;
     kp.on = 0;
+    kp.keep = 0;
 }
 
 static const page_t *cur_page(void) { return &PAGES[ui.page]; }
@@ -278,6 +284,7 @@ static void page_entered(void)
     song.seq_mode = seq_mode_now();                    /* seq.c: whose the keys are */
     ui.hot_t = 0;
     kp.on = 0;                                         /* (the knob popup gone) */
+    kp.keep = 0;
     ui.force = 1;
 }
 
@@ -360,6 +367,7 @@ static void home_screen(void)                         /* HOME's second mode */
     ui.hmode = 1;
     ui.hot_t = 0;
     kp.on = 0;
+    kp.keep = 0;
     song.seq_mode = seq_mode_now();
     ui.force = 1;
 }
@@ -680,6 +688,7 @@ static void track_select(uint32_t i)
     grid_drop_holds();
     ui.bank = 0;
     kp.on = 0;                                         /* (the knob popup was the other track's) */
+    kp.keep = 0;
     ui.force = 1;
 }
 

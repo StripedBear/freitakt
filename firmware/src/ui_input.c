@@ -826,6 +826,8 @@ static void fx_layer(uint32_t now, int home_tap)
                     v = 0;                              /* FILTER: a turn across 0 stops at 0, its off point */
                 perf_k[k] = (int8_t)v;
                 perf_last = (uint8_t)k;                 /* (FX + SELECT resets it) */
+                fxp.kk = (uint8_t)k;                    /* (its big screen: HOT_MS after the turn) */
+                fxp.kt0 = ui.pr.now | 1u;
                 ml_pick_act(ML_A_MAC + k);              /* (MIDI LEARN: the macro picked, as a knob's parameter) */
                 if (down && !(*t0 & FX_DEAD))
                     *t0 |= FX_OPEN;                     /* (a dead hold stays dead: a held layer key's turn
@@ -1407,6 +1409,10 @@ static void kp_snap(uint32_t c, const kp_aim_t *a)
 }
 /* KNOB c turned (before its edit): the same knob on the same thing goes on with its session, else a new one; nothing
  * for the popup: the popup goes */
+static int kp_going(void)                             /* the session on: its popup up, or gone on its time lately */
+{
+    return kp.on || (kp.keep && ui.pr.now - kp.t0 < KP_KEEP_TICKS);
+}
 static void kp_turn(uint32_t c)
 {
     kp_aim_t a;
@@ -1414,7 +1420,7 @@ static void kp_turn(uint32_t c)
         kp_close();
         return;
     }
-    if (!kp.on || kp.col != c || kp.kind != a.kind || kp.trk != a.trk || kp.st != a.st || kp.id != a.id ||
+    if (!kp_going() || kp.col != c || kp.kind != a.kind || kp.trk != a.trk || kp.st != a.st || kp.id != a.id ||
         kp.vp != a.vp)
         kp_snap(c, &a);
     if (pp_on())                                      /* the PRESETS screen up: the knob's instead (kp_live: a PRESETS
@@ -1436,7 +1442,7 @@ static void note_turn(uint32_t c, int32_t s)
     int32_t v;
     if (ui_locked())
         return;
-    if (!kp.on || kp.kind != KP_NOTE || kp.col != c || kp.trk != song.sel || kp.id != m || kp.st != si) {
+    if (!kp_going() || kp.kind != KP_NOTE || kp.col != c || kp.trk != song.sel || kp.id != m || kp.st != si) {
         kp.col = (uint8_t)c;                          /* a new session: what it is now (kp_snap's) */
         kp.kind = KP_NOTE;
         kp.trk = (uint8_t)song.sel;
@@ -1484,7 +1490,7 @@ static int note_knob(uint32_t c)
 
 /* OCT- with the popup up: the session's thing as it was before its first turn, through the knob's own path (a track's
  * parameter: its preset mark and MUTE back, motion's capture as a turn's; a global: the device setting; MODEL: the
- * sound, as the PRESETS audition puts it back; a lock: the step and its lock, or none). Once; the popup stays (its 3 s
+ * sound, as the PRESETS audition puts it back; a lock: the step and its lock, or none). Once; the popup stays (its HOT_MS
  * again) and shows the value back */
 static void kp_undo(void)
 {

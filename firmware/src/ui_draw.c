@@ -602,13 +602,16 @@ static const char *comp_src_state(void)
  * 1/8 1/16 1/32) beside RPT; held: lit, running: inverted, unavailable at the tempo: dim, the rate selected: lit */
 static const char *const PF_NAME[PF_T1] = {"R1/8", "R1/16", "R1/32", "REV", "LPF", "HPF", "TAPE", "FRZ", "OCT+", "OCT-"};
 static const char *const PR_NAME[PR_N] = {"1/4", "1/8", "1/16", "1/32"};
-#define PF_CH 27                                      /* a cell's height; the rows 29 apart */
-static void perf_cell(int32_t x, int32_t y, int32_t w, const char *s, uint32_t st)   /* st: 0 off 1 held 2 run 3 dim */
-{
-    int32_t tx = x + (w - md_text_w(&MD_F3, 2, s)) / 2, ty = y + (PF_CH - 10) / 2;
+#define PF_CH 40                                      /* a cell's height; the rows 44 apart, y 3 47 91 135 under
+                                                       * Y_GRAPH (owner 2026-12: no knob pictures, the keys large) */
+#define PF_GH (240 - Y_GRAPH)                         /* the map: Y_GRAPH .. 239, two regions (the canvas: 124 rows) */
+#define PF_GA 89                                      /* .. the first: rows 0..88 (cells 1, 2), the second the rest */
+static void perf_cell(int32_t x, int32_t y, int32_t w, const char *s, uint32_t st, uint32_t sc)
+{                                                     /* st: 0 off 1 held 2 run 3 dim */
+    int32_t tx = x + (w - md_text_w(&MD_F3, sc, s)) / 2, ty = y + (PF_CH - 5 * (int32_t)sc) / 2;
     if (st == 1u || st == 2u) {                      /* held / running: solid, the name in BG */
         cv_rect(x, y, w, PF_CH, C_INK);
-        md_text(tx, ty, &MD_F3, 2, s, C_BG);
+        md_text(tx, ty, &MD_F3, sc, s, C_BG);
         return;
     }
     if (st == 3u) {                                  /* not available: a dotted outline */
@@ -619,52 +622,85 @@ static void perf_cell(int32_t x, int32_t y, int32_t w, const char *s, uint32_t s
     } else {
         cv_frame(x, y, w, PF_CH, C_INK);
     }
-    md_text(tx, ty, &MD_F3, 2, s, C_INK);
+    md_text(tx, ty, &MD_F3, sc, s, C_INK);
 }
+static uint32_t perf_sc(const char *const *n, uint32_t cnt, int32_t w)   /* one scale for a row of names: the
+                                                                          * largest (up to 4x) they all fit */
+{
+    uint32_t i, sc = 4u, f;
+    for (i = 0; i < cnt; i++)
+        if ((f = md_fit_sc(n[i], w, sc)) < sc)
+            sc = f;
+    return sc;
+}
+static const char *const PT_NAME[NTRK] = {"T1", "T2", "T3", "T4", "T5", "T6"};
+static uint32_t perf_gsig[2];
 static void graph_perf(void)
 {
-    uint32_t held = perf_kill ? 0u : perf_held, act = perf_act, ok = perf_avail(), i, nw, wi, rate = perf_rate;
-    uint32_t sig = held * 31u + act * 7u + ok + rate * 0x9E3779B9u;
-    for (nw = rg_plan(&ui.graph_sig, sig, 0, Y_GRAPH, 240, H_GRAPH), wi = 0; wi < nw; wi++) {
-        rg_win(wi, Y_GRAPH, C_BG);
-        cv_oy = 0;
-        cv_rect(0, 0, 1, H_GRAPH, C_INK);
-        cv_rect(239, 0, 1, H_GRAPH, C_INK);
-        for (i = 0; i < 10u; i++) {
-            uint32_t e = PF_BLACK[i];
-            perf_cell(4 + (int32_t)(i % 5u) * 47, i < 5u ? 3 : 32, 44, PF_NAME[e],
-                      !((ok >> e) & 1u) ? 3u : (act >> e) & 1u ? 2u : (held >> e) & 1u ? 1u : 0u);
+    uint32_t held = perf_kill ? 0u : perf_held, act = perf_act, ok = perf_avail(), i, nw, wi, rate = perf_rate, h;
+    uint32_t sig = held * 31u + act * 7u + ok + rate * 0x9E3779B9u, bsc, tsc, rsc;
+    const char *bn[10];
+    for (i = 0; i < 10u; i++)
+        bn[i] = PF_NAME[PF_BLACK[i]];
+    bsc = perf_sc(bn, 10u, 40);
+    tsc = perf_sc(PT_NAME, NTRK, 33);
+    rsc = perf_sc(PR_NAME, PR_N, 40);
+    if (md_fit_sc("RPT", 40, rsc) < rsc)
+        rsc = md_fit_sc("RPT", 40, rsc);
+    for (h = 0; h < 2u; h++) {                        /* (the regions: rows 0..88, 89..PF_GH-1) */
+        int32_t y0 = h ? PF_GA : 0, rh = h ? PF_GH - PF_GA : PF_GA;
+        for (nw = rg_plan(&perf_gsig[h], sig, 0, Y_GRAPH + y0, 240, rh), wi = 0; wi < nw; wi++) {
+            rg_win(wi, (uint32_t)(Y_GRAPH + y0), C_BG);
+            cv_oy = 0;
+            cv_rect(0, 0, 1, rh, C_INK);
+            cv_rect(239, 0, 1, rh, C_INK);
+            if (!h) {
+                for (i = 0; i < 10u; i++) {
+                    uint32_t e = PF_BLACK[i];
+                    perf_cell(4 + (int32_t)(i % 5u) * 47, i < 5u ? 3 : 47, 44, PF_NAME[e],
+                              !((ok >> e) & 1u) ? 3u : (act >> e) & 1u ? 2u : (held >> e) & 1u ? 1u : 0u, bsc);
+                }
+            } else {
+                for (i = 0; i < NTRK; i++)
+                    perf_cell(4 + (int32_t)i * 39, 91 - PF_GA, 37, PT_NAME[i], (held >> (PF_T1 + i)) & 1u, tsc);
+                md_text(4 + (44 - md_text_w(&MD_F3, rsc, "RPT")) / 2, 135 - PF_GA + (PF_CH - 5 * (int32_t)rsc) / 2,
+                        &MD_F3, rsc, "RPT", C_INK);
+                for (i = 0; i < PR_N; i++)
+                    perf_cell(4 + (int32_t)(i + 1u) * 47, 135 - PF_GA, 44, PR_NAME[i], i == rate, rsc);
+            }
+            cv_blit(0, (uint32_t)(Y_GRAPH + y0));
         }
-        for (i = 0; i < NTRK; i++) {
-            char n[3] = {'T', (char)('1' + i), 0};
-            perf_cell(4 + (int32_t)i * 29, 61, 27, n, (held >> (PF_T1 + i)) & 1u);
-        }
-        md_text(4 + (44 - md_text_w(&MD_F3, 2, "RPT")) / 2, 90 + (PF_CH - 10) / 2, &MD_F3, 2, "RPT", C_INK);
-        for (i = 0; i < PR_N; i++)
-            perf_cell(4 + (int32_t)(i + 1u) * 47, 90, 44, PR_NAME[i], i == rate);
-        cv_blit(0, Y_GRAPH);
     }
 }
-/* PERFORM: KNOB 1..4 FILTER CRUSH THROW DEPTH (SHIMMER while OCT UP / DN plays) */
-static void perf_columns(void)
+/* PERFORM: KNOB k's macro as text: FILTER CRUSH THROW DEPTH (SHIMMER while OCT UP / DN plays); off: 0 */
+static int perf_ktext(uint32_t k, const char **label, char *val, const char **unit)
 {
-    char val[12];
-    int32_t m = perf_k[0];
+    int32_t m = perf_k[k & 3u];
+    static const char *const L[4] = {"FILTER", "CRUSH", "THROW", "DEPTH"};
+    *label = (k & 3u) == 3u && perf_harm_on() ? "SHIMMER" : L[k & 3u];
+    *unit = "";
+    if ((k & 3u) == 3u && !perf_harm_on()) {
+        fmt_int(val, 100 - m);
+        *unit = "%";
+        return 1;
+    }
+    if (!m) {
+        str_cpy(val, "OFF", 12);
+        return 0;
+    }
     fmt_int(val, m < 0 ? -m : m);
-    draw_column(0, "FILT", m ? val : "OFF", m < 0 ? "LPF" : m > 0 ? "HPF" : "", m ? HOT(0u) : CV_DIM, (m + 100) * 5);
-    fmt_int(val, perf_k[1]);
-    draw_column(1, "CRUSH", perf_k[1] ? val : "OFF", perf_k[1] ? "%" : "", perf_k[1] ? HOT(1u) : CV_DIM,
-                perf_k[1] * 10);
-    fmt_int(val, perf_k[2]);
-    draw_column(2, "THROW", perf_k[2] ? val : "OFF", perf_k[2] ? "%" : "", perf_k[2] ? HOT(2u) : CV_DIM,
-                perf_k[2] * 10);
-    if (perf_harm_on()) {
-        fmt_int(val, perf_k[3]);
-        draw_column(3, "SHIMR", perf_k[3] ? val : "OFF", perf_k[3] ? "%" : "", perf_k[3] ? HOT(3u) : CV_DIM,
-                    perf_k[3] * 10);
-    } else {
-        fmt_int(val, 100 - perf_k[3]);
-        draw_column(3, "DEPTH", val, "%", HOT(3u), (100 - perf_k[3]) * 10);
+    *unit = k & 3u ? "%" : m < 0 ? "LPF" : "HPF";
+    return 1;
+}
+static void perf_columns(void)                        /* the knob row: text only (owner 2026-12: no knob pictures) */
+{
+    static const char *const S[4] = {"FILT", "CRUSH", "THROW", "DEPTH"};
+    char val[12];
+    const char *l, *u;
+    uint32_t k;
+    for (k = 0; k < 4u; k++) {
+        int on = perf_ktext(k, &l, val, &u);
+        draw_column(k, k == 3u && perf_harm_on() ? "SHIMR" : S[k], val, u, on ? HOT(k) : CV_DIM, -1);
     }
 }
 
@@ -1219,6 +1255,117 @@ static void draw_kpop(void)
     }
 }
 
+/* PERFORM's big screens (owner 2026-12), over the map while FX is held, as the knob popup's elsewhere: a macro
+ * turned (ui_input.c fx_layer: fxp.kk, fxp.kt0), its name and value, HOT_MS after the last turn; an effect key held,
+ * that effect (the last pressed of those held), while it is. The later of the two shows */
+static struct {
+    uint32_t kt0;                /* the last macro turn (0: none) */
+    uint32_t et0;                /* when the effect shown below was pressed */
+    uint8_t kk;                  /* the macro turned last */
+    uint8_t eh;                  /* the effect held shown (PF_N: none) */
+    uint8_t on, kind, id;        /* up (1: to draw whole); 1 a macro, 2 an effect; which */
+    uint32_t nsig, vsig, msig;
+} fxp = {.kk = 0xFFu, .eh = PF_N};
+static int fxp_pick(void)                             /* what shows now (fxp.kind / id); 0: none */
+{
+    uint32_t held = perf_held, e, top = PF_N, best = 0, kind = 0, id = 0;
+    int knob = fxp.kt0 && fxp.kk < 4u && ui.pr.now - fxp.kt0 < HOT_TICKS;
+    if (!knob)
+        fxp.kt0 = 0;
+    for (e = 0; e < PF_N; e++)                        /* the effect held pressed last (a MIDI-held one: its order 0) */
+        if (((held >> e) & 1u) && (top == PF_N || perf_ord[e] > best))
+            top = e, best = perf_ord[e];
+    if (top != fxp.eh) {
+        fxp.eh = (uint8_t)top;
+        fxp.et0 = ui.pr.now;
+    }
+    if (knob && (top == PF_N || (int32_t)(fxp.kt0 - fxp.et0) >= 0))
+        kind = 1, id = fxp.kk;
+    else if (top != PF_N)
+        kind = 2, id = top;
+    if (kind != fxp.kind || id != fxp.id) {
+        fxp.kind = (uint8_t)kind, fxp.id = (uint8_t)id;
+        if (kind)
+            fxp.on = 1;                               /* (another one: the screen whole) */
+    }
+    return (int)kind;
+}
+static void fxp_text(char *l, char *v, const char **unit, char *m)
+{
+    static const char *const EL[PF_T1] = {"REPEAT", "REPEAT", "REPEAT", "BUFFER", "SWEEP", "SWEEP", "TAPE", "BUFFER",
+                                          "SHIMMER", "SHIMMER"};
+    static const char *const EV[PF_T1] = {"1/8", "1/16", "1/32", "REVERSE", "LPF", "HPF", "STOP", "FREEZE", "OCT+",
+                                          "OCT-"};
+    const char *s;
+    *unit = "";
+    m[0] = 0;
+    if (fxp.kind == 1u) {
+        perf_ktext(fxp.id, &s, v, unit);
+        str_cpy(l, s, 16);
+        return;
+    }
+    if (fxp.id >= PF_T1) {                            /* REPEAT STEP of a track, at the rate selected */
+        str_cpy(l, "REPEAT T1", 16);
+        l[8] = (char)('1' + (fxp.id - PF_T1) % NTRK);
+        str_cpy(v, PR_NAME[perf_rate % PR_N], 16);
+        return;
+    }
+    str_cpy(l, EL[fxp.id], 16);
+    str_cpy(v, EV[fxp.id], 16);
+    if (!((perf_avail() >> fxp.id) & 1u))
+        str_cpy(m, "NOT AT THIS TEMPO", 20);
+    else if (perf_kill)
+        str_cpy(m, "OFF", 20);
+}
+static void draw_fxpop(void)                          /* as draw_kpop: the name, the value large, a note small */
+{
+    char l[16], v[16], m[20];
+    const char *u;
+    uint32_t sc, sig;
+    int32_t w, uw, x, ty;
+    if (fxp.on == 1u || ui.force) {
+        lcd_fill(0, 0, 240, KP_NY, C_BG);
+        lcd_fill(0, KP_NY + KP_NH, 240, KP_VY - KP_NY - KP_NH, C_BG);
+        lcd_fill(0, KP_VY + KP_VH, 240, KP_MY - KP_VY - KP_VH, C_BG);
+        lcd_fill(0, KP_MY + KP_MH, 240, 240 - KP_MY - KP_MH, C_BG);
+        fxp.on = 2;
+        fxp.nsig = fxp.vsig = fxp.msig = 0;
+    }
+    fxp_text(l, v, &u, m);
+    if (ui.msg_t)                                     /* (a message over it: SNAPSHOT, FILTER OFF ..) */
+        str_cpy(m, ui.msg, sizeof m);
+    sig = str_hash(0x4B50u, l) | 1u;
+    if (sig != fxp.nsig) {
+        fxp.nsig = sig;
+        sc = md_fit_sc(l, 228, 6u);
+        cv_begin(240, KP_NH, C_BG);
+        md_text(120 - md_text_w(&MD_F3, sc, l) / 2, (KP_NH - 5 * (int32_t)sc) / 2, &MD_F3, sc, l, C_INK);
+        cv_blit(0, KP_NY);
+    }
+    sig = str_hash(str_hash(0x5650u, v), u) | 1u;
+    if (sig != fxp.vsig) {
+        fxp.vsig = sig;
+        uw = u[0] ? md_text_w(&MD_F3, 3, u) + 6 : 0;
+        sc = md_fit_sc(v, 220 - uw, 14u);
+        w = md_text_w(&MD_F3, sc, v);
+        x = 120 - (w + uw) / 2;
+        ty = (KP_VH - 5 * (int32_t)sc) / 2;
+        cv_begin(240, KP_VH, C_BG);
+        md_text(x, ty, &MD_F3, sc, v, C_INK);
+        if (uw)
+            md_text(x + w + 6, ty + 5 * (int32_t)sc - 15, &MD_F3, 3, u, C_INK);
+        cv_blit(0, KP_VY);
+    }
+    sig = str_hash(0x4D53u, m) | 1u;
+    if (sig != fxp.msig) {
+        fxp.msig = sig;
+        cv_begin(240, KP_MH, C_BG);
+        if (m[0])
+            md_text(120 - md_text_w(&MD_F3, 2, m) / 2, 5, &MD_F3, 2, m, C_INK);
+        cv_blit(0, KP_MY);
+    }
+}
+
 /* REC + SEL held (ui_input.c clr_input): the warning, whole screen inverted: CLEAR T3, the countdown's digit (5..1)
  * very large, LET GO TO CANCEL; the digit's rows only when it changes */
 #define CLR_DY 70
@@ -1270,7 +1417,9 @@ __attribute__((always_inline)) static inline void ui_draw(void)
         return;
     if (kp.on && (!kp_live() || ui.pr.now - kp.t0 >= HOT_TICKS)) {   /* the knob popup: HOT_MS after the last turn, or
                                                                      * a screen over it: gone, the page whole again */
+        int timed = kp_live();                         /* (live: gone on its time, the session kept) */
         kp_close();
+        kp.keep = (uint8_t)timed;
         ui.hot_t = 0;
     }
     if (ui.menu) {
@@ -1343,6 +1492,23 @@ __attribute__((always_inline)) static inline void ui_draw(void)
         rg.nex = 0;
         rg.thaw = 0;
         return;
+    }
+    if (ui.layer && fxp_pick()) {                     /* PERFORM's big screens (the timers run on) */
+        draw_fxpop();
+        if (ui.msg_t)
+            ui.msg_t--;
+        if (ui.bpm_t)
+            ui.bpm_t--;
+        if (ui.arm_t && !--ui.arm_t)
+            ui.arm = 0;
+        ui.force = 0;
+        hm.on = 0;
+        return;
+    }
+    if (fxp.on) {                                     /* (gone, or FX let go: the screen under it whole) */
+        fxp.on = 0;
+        fxp.kind = 0;
+        ui.force = 1;
     }
     if (kp.on) {                                      /* the knob popup: its own screen (the timers run on) */
         draw_kpop();

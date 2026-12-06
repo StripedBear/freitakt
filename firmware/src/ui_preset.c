@@ -22,7 +22,7 @@
  * plays.
  * A save while playing is in the list at once, in flash at the next STOP (project.c). */
 #define PP_HOLD_MS GLO_HOLD_MS                          /* EDIT held: the list */
-#define PP_SHOW_MS HOT_MS                              /* the popup after the last detent (3 s, as the knob's) */
+#define PP_SHOW_MS HOT_MS                              /* the popup after the last detent (HOT_MS, as the knob's) */
 #define PP_ARM_MS 1500u                                 /* SAVE over / DELETE: the second press within */
 #define PP_T(ms) ((ms) * 1000u * FM1_TICKS_PER_US)
 #define PL_ROWS 7u                                      /* the list's rows */

@@ -3961,16 +3961,18 @@ static void test_graph_model_name(void)              /* FREITAKT LIST: the MODEL
 
 static void test_perform_buttons(void)
 {
-    uint32_t x = 4u + 47u, y = Y_GRAPH + 3u, on, off;
+    uint32_t x = 4u + 47u, y = Y_GRAPH + 3u, edge, hd;
     ui_host_init();
     press(B_FX);
     fx_hold_frames(500);
-    off = fb_count(x + 2u, y + 2u, 40, 23, C_INK);
+    edge = fb_count(x, y, 44, 1, C_INK);                /* the cell's top edge: an outline */
     perf_held |= 1u << PF_BLACK[1];
     ui.force = 1;
     fx_hold_frames(1);
-    on = fb_count(x + 2u, y + 2u, 40, 23, C_INK);
-    check("PERFORM: a button an outline, held: solid (ink with its name in BG)", ui.layer && off < 200u && on > 690u);
+    hd = fb_count(x, y, 44, 1, C_INK);
+    shot("build/ui_shots/perform/held_big.ppm");
+    check("PERFORM: a button an outline; an effect key held: its own large screen instead of the grid "
+          "(owner 2026-12)", ui.layer && edge == 44u && fxp.kind > 1u && fxp.id == PF_BLACK[1] && hd < 44u);
     perf_held = 0;
     release_all();
     ui_frame();
@@ -4260,7 +4262,7 @@ static void test_kpop_value_row_only(void)
           host_fill_px == 0u && host_wins == 1u && host_blit_px == 240u * KP_VH);
 }
 
-/* the popup goes HOT_MS (3 s) of real time after the last turn, frames or not; each turn starts the 3 s again; then the
+/* the popup goes HOT_MS (1.5 s) of real time after the last turn, frames or not; each turn starts the 1.5 s again; then the
  * page under it whole once */
 static void test_kpop_time(void)
 {
@@ -4274,17 +4276,17 @@ static void test_kpop_time(void)
     for (k = 0; k < 400u && kp.on; k++)
         grid_wait(50);
     ms = (host_ticks - t0) / (1000u * FM1_TICKS_PER_US);
-    check("popup: gone 3 s after the turn (real time)", !kp.on && ms >= 2950u && ms <= 3150u);
+    check("popup: gone 1.5 s after the turn (real time)", !kp.on && ms >= 1450u && ms <= 1650u);
     check("popup: gone, the page whole again (its rows)", list_rows_drawn() && fb_count(0, KP_VY, 240, KP_VH, C_INK) > 0u);
     turn(EN_K2, 1);
     ui_frame();
-    grid_wait(2000);
-    turn(EN_K2, 1);                                  /* another turn 2 s on: 3 s from this one */
+    grid_wait(1000);
+    turn(EN_K2, 1);                                  /* another turn 1 s on: 1.5 s from this one */
     ui_frame();
-    grid_wait(2000);
+    grid_wait(1000);
     at2 = kp.on;
-    grid_wait(1200);
-    check("popup: each turn starts the 3 s again", at2 && !kp.on);
+    grid_wait(600);
+    check("popup: each turn starts the 1.5 s again", at2 && !kp.on);
 }
 
 /* OCT- while the popup is up: the parameter back to its value before the session's first turn, the popup stays and
@@ -4395,7 +4397,7 @@ static void test_kpop_undo_lock(void)
     tap(B_OCTDN);
     check("lock undo: OCT- takes the new lock away, the step's other lock kept", !lock_get(song.sel, 3, id, &v) &&
           lock_get(song.sel, 3, P_PAN, &v) && v == 10);
-    grid_wait(3200);                                 /* (the popup gone: the next turn a new session) */
+    grid_wait(5200);                                 /* (past KP_KEEP_MS: the next turn a new session) */
     lock_set(song.sel, 3, id, 20);
     turn(EN_K3, 3);
     ui_frame();
@@ -7162,14 +7164,14 @@ static void test_popup_shows_and_loads(void)
           lit_box(0, 112, 240, 152) > 4000u && lit_box(110, 0, 200, 32) == 0u && lit_box(0, 230, 240, 240) == 0u &&
               as_full());
     snap_page("presets/01_popup");
-    pre_wait(2900);
-    check("PRESETS popup: still up 2.9 s after the detent", pp_on());
+    pre_wait(1400);
+    check("PRESETS popup: still up 1.4 s after the detent", pp_on());
     pre_turn(1);
-    pre_wait(2900);
-    check("PRESETS popup: another detent keeps it up 3 s more", pp_on() && TSEL->pre == preset_step(TSEL, id1, 1));
+    pre_wait(1400);
+    check("PRESETS popup: another detent keeps it up 1.5 s more", pp_on() && TSEL->pre == preset_step(TSEL, id1, 1));
     pre_turn(-1);
-    pre_wait(3100);
-    check("PRESETS popup: gone 3 s after the last detent, HOME drawn whole again (= a full repaint)",
+    pre_wait(1600);
+    check("PRESETS popup: gone 1.5 s after the last detent, HOME drawn whole again (= a full repaint)",
           !pp_on() && ui.home && lit_box(0, 112, 240, 152) < 4000u && as_full());
     snap_page("presets/02_popup_closed");
     bpm0 = song.g[G_BPM];
@@ -7181,8 +7183,8 @@ static void test_popup_shows_and_loads(void)
           kp.on && !pp_on() && as_full());
     pre_turn(1);
     check("knob screen, PRESETS turned: the PRESETS screen instead, drawn whole", pp_on() && !kp.on && as_full());
-    pre_wait(3100);
-    check("PRESETS screen after the knob's: gone 3 s after, HOME whole", !pp_on() && !kp.on && ui.home && as_full());
+    pre_wait(1600);
+    check("PRESETS screen after the knob's: gone 1.5 s after, HOME whole", !pp_on() && !kp.on && ui.home && as_full());
     song.g[G_BPM] = bpm0;                               /* (the tempo and the preset as they were) */
     pre_turn(-1);
     pre_turn(-1);
@@ -8048,9 +8050,11 @@ static void test_fk_perform_own_knobs(void)
         host_enc_late[panel.enc[EN_K1]] = 2 * panel.dir[EN_K1];
         ui_frame();
     }
+    check("PERFORM PAGE over FILTER: KNOB 1 is FILTER's macro only (TYPE untouched)",
+          ui.pg_open && ui.layer && TSEL->p[P_FTYPE] == e0 && perf_k[0] == 10);   /* (the last 2 late detents: next pass) */
     sel(1);
-    check("PERFORM PAGE over FILTER: KNOB 1 is FILTER's macro only (TYPE untouched), SELECT turns no page",
-          ui.pg_open && ui.layer && TSEL->p[P_FTYPE] == e0 && ui.page == pg && perf_k[0] == 12);
+    check("..SELECT turns no page: it resets the macro turned last (FX + SELECT)",
+          ui.pg_open && ui.layer && TSEL->p[P_FTYPE] == e0 && ui.page == pg && perf_k[0] == 0);
     tap(B_HOME);
     settings.perfpage = 0;
     perf_k[0] = 0;
