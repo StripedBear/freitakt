@@ -267,8 +267,9 @@ it closes with a tap on <kbd>HOME</kbd> or a page change.</p>
 <tr><td><kbd class="k">KNOB 1–4</kbd></td><td>FILT (0 is off, left LPF, right HPF), CRUSH, THROW (throw into delay/reverb), DEPTH (with OCT UP/DN: SHIMR)</td></tr>
 <tr><td><kbd class="k">FX</kbd> + turn <kbd class="k">SELECT</kbd></td><td>the FX knob turned last back to 0 (OFF)</td></tr>
 <tr><td><kbd class="k">FX</kbd> + turn <kbd class="k">PRESETS</kbd></td><td>all four FILT, CRUSH, THROW, DEPTH off</td></tr>
-<tr><td><kbd class="k">FX</kbd> + <kbd class="k">OCT−</kbd></td><td>SNAPSHOT: remember every track's sound (machine, SOUND, ENV, FILTER, LFO, FX, ARP, level, pan) and the FX knobs. RAM only, lost at power-off</td></tr>
-<tr><td><kbd class="k">FX</kbd> + <kbd class="k">OCT+</kbd></td><td>RELOAD: back to the snapshot (Model:Cycles' TEMP SAVE / RELOAD). Steps, locks, mutes and lengths untouched</td></tr>
+<tr><td><kbd class="k">FX</kbd> + <kbd class="k">OCT+</kbd></td><td>SNAPSHOT: remember every track's sound (machine, SOUND, ENV, FILTER, LFO, FX, ARP, level, pan) and the FX knobs. RAM only, lost at power-off</td></tr>
+<tr><td><kbd class="k">FX</kbd> + <kbd class="k">OCT−</kbd></td><td>RELOAD: back to the snapshot (Model:Cycles' TEMP SAVE / RELOAD). Steps, locks, mutes and lengths untouched</td></tr>
+<tr><td>FX in the project</td><td>FILT, CRUSH, THROW, DEPTH are saved with the project (SAVE) and come back on LOAD. A pattern change while playing keeps the live ones</td></tr>
 <tr><td>Black 1–10</td><td>REPEAT 1/8, 1/16, 1/32, REVERSE, TAPE STOP, LPF, HPF, FREEZE, OCT UP, OCT DN — while the key is held</td></tr>
 <tr><td>White 1–6</td><td>REPEAT STEP: repeats the current step of track 1–6</td></tr>
 <tr><td>White 13–16</td><td>Repeat rate 1/4, 1/8, 1/16, 1/32</td></tr>

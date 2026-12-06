@@ -131,6 +131,16 @@ static void proj_mlen_set(project_t *p, int32_t v)
     p->rsv_song[0] = (uint8_t)v;
     p->rsv_song[1] = (uint8_t)(v >> 8);
 }
+/* PERFORM's 4 macros (perform.c perf_k: FILTER CRUSH THROW DEPTH, -100..100 / 0..100) in rsv_song[8..11], int8 (0 in
+ * every record before them: OFF). Written by every SAVE, read by a LOAD (a cue's switch keeps the live ones) */
+#define PROJ_FX (PROJ_MCH + NTRK)
+typedef char proj_fx_fit[PROJ_FX + 4u <= 36u ? 1 : -1];
+static void proj_fx_in(const project_t *p)
+{
+    uint32_t k;
+    for (k = 0; k < 4u; k++)
+        perf_k[k] = (int8_t)clamp((int8_t)p->rsv_song[PROJ_FX + k], k ? 0 : -100, 100);
+}
 project_t proj_slot[4] __attribute__((section(".noinit")));
 /* each slot's lock bank (lockbank.c): the one its record links (persist_boot, a LOAD's fetch, a SAVE); .bss (the
  * slots' records are .noinit: a reset finds them, the banks come from flash again). */
@@ -352,6 +362,8 @@ static __attribute__((noinline)) void proj_image(project_t *p, uint32_t slot, in
     memset(p->rsv_mo, 0, sizeof p->rsv_mo);
     memset(p->rsv_song + PROJ_MCH + NTRK, 0, sizeof p->rsv_song - PROJ_MCH - NTRK);   /* (the channels: globals) */
     proj_mlen_set(p, song.mlen);                        /* (the pattern's: live, as its steps) */
+    for (k = 0; k < 4u; k++)
+        p->rsv_song[PROJ_FX + k] = (uint8_t)perf_k[k];  /* (PERFORM's macros: proj_fx_in) */
     memcpy(p->name, pname.name, NAME_LEN);
 }
 static void proj_var_link(project_t *p, const var_bank_t *b)   /* the record links b (none used: no object) */
@@ -695,6 +707,7 @@ static int proj_load(uint32_t slot, int irq)
         if (i != G_SLOT && i != G_LOAD && i != G_SAVE)
             song.g[i] = g_loaded(i, proj_g(p, i));
     song.mlen = proj_mlen(p);
+    proj_fx_in(p);
     proj_tracks_in(p, 0);
     if (lk_valid(&lk_slot[slot & 3u], slot & 3u))       /* the motion and the locks: a broken bank is dropped, the
                                                          * rest loads */

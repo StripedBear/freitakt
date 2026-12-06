@@ -265,8 +265,9 @@ HIDE — источник никогда не слышен, только кач�
 <tr><td><kbd class="k">KNOB 1–4</kbd></td><td>FILT (0 — выкл., влево LPF, вправо HPF), CRUSH, THROW (вброс в дилей/реверб), DEPTH (при OCT UP/DN — SHIMR)</td></tr>
 <tr><td><kbd class="k">FX</kbd> + поворот <kbd class="k">SELECT</kbd></td><td>вернуть в 0 (OFF) ту ручку FX, которую крутили последней</td></tr>
 <tr><td><kbd class="k">FX</kbd> + поворот <kbd class="k">PRESETS</kbd></td><td>сбросить все четыре FILT, CRUSH, THROW, DEPTH</td></tr>
-<tr><td><kbd class="k">FX</kbd> + <kbd class="k">OCT−</kbd></td><td>SNAPSHOT: запомнить звук всех треков (машина, SOUND, ENV, FILTER, LFO, FX, ARP, уровень, панорама) и ручки FX. Только в памяти, при выключении теряется</td></tr>
-<tr><td><kbd class="k">FX</kbd> + <kbd class="k">OCT+</kbd></td><td>RELOAD: вернуть звук к снимку (как TEMP SAVE / RELOAD в Model:Cycles). Шаги, локи, mute и длины не трогаются</td></tr>
+<tr><td><kbd class="k">FX</kbd> + <kbd class="k">OCT+</kbd></td><td>SNAPSHOT: запомнить звук всех треков (машина, SOUND, ENV, FILTER, LFO, FX, ARP, уровень, панорама) и ручки FX. Только в памяти, при выключении теряется</td></tr>
+<tr><td><kbd class="k">FX</kbd> + <kbd class="k">OCT−</kbd></td><td>RELOAD: вернуть звук к снимку (как TEMP SAVE / RELOAD в Model:Cycles). Шаги, локи, mute и длины не трогаются</td></tr>
+<tr><td>FX в проекте</td><td>положения FILT, CRUSH, THROW, DEPTH сохраняются с проектом (SAVE) и восстанавливаются при LOAD. Смена паттерна во время игры их не меняет</td></tr>
 <tr><td>Чёрные 1–10</td><td>REPEAT 1/8, 1/16, 1/32, REVERSE, TAPE STOP, LPF, HPF, FREEZE, OCT UP, OCT DN — пока клавиша удержана</td></tr>
 <tr><td>Белые 1–6</td><td>REPEAT STEP: повтор текущего шага трека 1–6</td></tr>
 <tr><td>Белые 13–16</td><td>Частота повтора 1/4, 1/8, 1/16, 1/32</td></tr>

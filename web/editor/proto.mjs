@@ -610,7 +610,8 @@ export function decodeProject(b) {
   if ([...name].some((c) => !NAME_SET.includes(c))) name = "";
   return { magic, format: magicText(magic), old: false, full: true, ok, g, sel: b[L.sel], tracks, name,
     lk_n: v.getUint16(L.lk_n, true), lk_link: v.getUint32(L.lk_link, true), var_link: v.getUint32(L.var_link, true),
-    var_len: v.getUint16(L.var_len, true), sum: v.getUint32(L.sum, true) };
+    var_len: v.getUint16(L.var_len, true), sum: v.getUint32(L.sum, true),
+    fx: [0, 1, 2, 3].map((k) => v.getInt8(L.rsv_song + 2 + LAYOUT.ntrk + k)) }; // PERFORM's macros (project.c PROJ_FX)
 }
 /** p: { g[32], sel, tracks[6] { p[76], steps[64] (micro: NUDGE), pre (stored reference), preEd }, name, lk_n,
  * lk_link, var_link, var_len } -> an "FRT6" record (3044 B) with its sum */
@@ -626,6 +627,7 @@ export function encodeProject(p) {
     const ch = p.g[LAYOUT.gStored + 2 + k] ?? k + 1;
     b[L.rsv_song + 2 + k] = (((ch - k - 1) % 17) + 17) % 17;
   }
+  (p.fx || []).forEach((x, k) => { if (k < 4) v.setInt8(L.rsv_song + 2 + LAYOUT.ntrk + k, x | 0); });
   b[L.sel] = p.sel;
   p.tracks.forEach((t, k) => {
     const o = L.t + k * L.trk;

@@ -713,7 +713,7 @@ static int fx_allowed(void) { return !ui.menu && !ui.confirm && !name_on() && !u
 static uint8_t fx_knobs;
 static uint8_t perf_last = 0xFFu;                       /* the macro turned last (FX + SELECT resets it), none: 0xFF */
 static const char *const PERF_NAME[4] = {"FILTER", "CRUSH", "THROW", "DEPTH"};
-/* SNAPSHOT (FX + OCT-) / RELOAD (FX + OCT+), Model:Cycles' TEMP SAVE / RELOAD: every track's sound as set (MODEL, SOUND,
+/* SNAPSHOT (FX + OCT+) / RELOAD (FX + OCT-), Model:Cycles' TEMP SAVE / RELOAD: every track's sound as set (MODEL, SOUND,
  * ENV, FILTER, LFO, FX, ARP, LEVEL, PAN: motion_rest, not a lock's value) and the 4 macros, in RAM only (not saved,
  * lost at power-off). Not in it: the steps, the locks, MUTE, the track's length / speed / swing */
 static struct {
@@ -1745,9 +1745,9 @@ static void ui_input(void)
             if (((fm1_in.buttons >> panel.btn[B_FX]) & 1u) && ui.fx_t0 && !(ui.fx_t0 & FX_DEAD)) {
                 ui.fx_t0 |= FX_OPEN;                    /* FX held: SNAPSHOT / RELOAD (no FX pages on its release) */
                 if (b == B_OCTUP)
-                    snap_reload();
-                else
                     snap_take();
+                else
+                    snap_reload();
             } else if (ui.ml.on) {                             /* MIDI LEARN: OCT- clear, OCT+ done (the page's wait) */
                 ml_oct(b == B_OCTUP);
             } else if (keys_mode()) {
