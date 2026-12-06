@@ -5,6 +5,20 @@ released yet are listed under Unreleased.
 
 ## Unreleased
 
+## FREITAKT 1.0.3 - 2026-12-06
+
+- **PERFORM (FX live) resets**: FX + a turn of SELECT puts the FX knob turned last back to 0 (off); FX + a turn of
+  PRESETS resets all four (FILT, CRUSH, THROW, DEPTH).
+- **Sound snapshot**, like TEMP SAVE / RELOAD on the Model:Cycles: FX + OCT+ remembers every track's sound (machine,
+  SOUND, ENV, FILTER, LFO, FX, ARP, level, pan) and the FX knobs; FX + OCT- goes back to it. Steps, locks, mutes and
+  lengths are not touched. The snapshot lives in memory only and is lost at power-off.
+- **FX knobs saved with the project**: FILT, CRUSH, THROW and DEPTH are stored by SAVE and come back with LOAD.
+  Older projects load with them at 0. The web editor keeps them when it rewrites a project.
+- **Bigger PERFORM screen**: no knob pictures; all the effects fit large on one page. Turning a knob shows its
+  parameter full-screen, holding an effect key shows that effect full-screen.
+- **Shorter popups**: knob popups, the preset list and messages go away after 1.5 s (was 3 s). OCT- still undoes
+  while a popup is up, and a new turn of the same knob within 5 s continues the same edit.
+
 ## FREITAKT 1.0.2 - 2026-12-04
 
 - **Long arpeggios**: on ACID, SAMPL and CHORD the NLEN knob now stretches an ARP / RTRG roll over several steps

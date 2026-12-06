@@ -37,7 +37,7 @@ FIT divisions for polyrhythms. On top of that there is a global Master Length, p
 <tr><td><kbd class="k">SELECT</kbd> (encoder)</td><td>Pages forward/back through the current section, stopping at the ends.
 On TRACKS it sets the tempo. In the menu, the SAVE carousel and the preset list it scrolls through the items.</td></tr>
 <tr><td><kbd class="k">ALGORITHM</kbd> (encoder)</td><td>With KEYS on (SEL lit) it selects track T1–T6 on any page. With KEYS off it sets the <b>NOTE</b> of the selected track, like the NOTE knob on SOUND 1: with steps held it sets their notes, without them the track note (which new steps get). A popup shows <code>NOTE C#4</code> / <code>STEP 5 NOTE C#4</code>; <kbd>OCT-</kbd> cancels. A track can always be selected with <kbd>SEL</kbd> + black 1–6. In MIDI LEARN: NEXT / PREV TRACK.</td></tr>
-<tr><td><kbd class="k">PRESETS</kbd> (encoder)</td><td>Each click loads the next or previous preset into the selected track; the full-screen page is replaced by the preset list, and the page comes back 3 s after the last click.</td></tr>
+<tr><td><kbd class="k">PRESETS</kbd> (encoder)</td><td>Each click loads the next or previous preset into the selected track; the full-screen page is replaced by the preset list, and the page comes back 1.5 s after the last click.</td></tr>
 <tr><td><kbd class="k">KNOB 1–4</kbd></td><td>The four rows of the current page, top to bottom.</td></tr>
 <tr><td><kbd>HOME</kbd></td><td>Tap: HOME ⇄ TRACKS screen (from any other page, whichever of the two was last). Hold 0.7 s: device menu.</td></tr>
 <tr><td><kbd>EDIT</kbd></td><td>The selected track's sound: the SOUND pages (ARP has its own button). Acts on press. Hold 0.4 s: preset list.</td></tr>
@@ -100,8 +100,8 @@ The numbers in this manual (“FILTER 1”) are only there for orientation.</li>
 <kbd>EDIT</kbd> and <kbd>LFO</kbd> act on press; <kbd>FX</kbd>, <kbd>GLO</kbd>, <kbd>SAVE</kbd> and <kbd>SEQ</kbd> act on release
 (so they can be held for combos).</li>
 <li><b>Knob popup.</b> When you turn a knob, the whole screen shows the parameter name and a large value
-(a lock value and the note of a held step are shown inverted). The popup closes 3 s after the last turn.
-While it is open, <kbd>OCT-</kbd> is <b>undo</b>: the parameter returns to its value before you started turning (for NOTE, the notes of all held steps).</li>
+(a lock value and the note of a held step are shown inverted). The popup closes 1.5 s after the last turn.
+While it is open, <kbd>OCT-</kbd> is <b>undo</b>: the parameter returns to its value before you started turning (for NOTE, the notes of all held steps). Turning the same knob again within 5 s continues the same edit: undo returns to the value before the first turn.</li>
 <li><b>White keys</b> with KEYS off (SEL unlit) are the selected track's steps on any page: HOME, TRACKS (while nothing
 is armed), EDIT, FX, LFO, GLO, SAVE. A tap turns a step on, holding a step + a knob sets a lock (on PATTERN and TRACKS: PROB / RATCH / ACC / NUDGE),
 and step copy works. The keys keep their own function in the menu, NAME, the preset list (the keys play), PERFORM, combos with a held button,
@@ -216,7 +216,7 @@ ARP2 on the KEYS plays a whole chord on each held key in turn. MIDI OUT sends th
 <p><b>The <kbd class="k">PRESETS</kbd> encoder</b> on any page loads the next or previous preset into the selected track
 and shows a separate full-display screen (the page underneath is hidden): bank and track at the top, the current preset
 in large type on an inverted bar in the middle, three presets above and below it, machine names on the right; a dotted line marks a bank boundary.
-The screen disappears 3 s after the last click (or immediately on another action: changing track, opening the list,
+The screen disappears 1.5 s after the last click (or immediately on another action: changing track, opening the list,
 the menu), and the page is redrawn in full.</p>
 <p><b>The preset list</b> (hold <kbd>EDIT</kbd> 0.4 s) has the banks MD / MODERN / CLASSIC / USER (96 user slots):</p>
 <table><thead><tr><th>Control</th><th>Action</th></tr></thead><tbody>
@@ -263,6 +263,7 @@ HIDE — the source is never heard, it only pumps the others.</p>
 <p><b>How to open:</b> hold <kbd>FX</kbd> 0.4 s (or <kbd>FX</kbd> + a key/knob); the screen stays while <kbd>FX</kbd> is held.
 The menu item <code>PERFORM</code> = <code>PAGE</code> keeps the screen open after release;
 it closes with a tap on <kbd>HOME</kbd> or a page change.</p>
+<p><b>Screen:</b> all effects large on one page — FILT, CRUSH, THROW, DEPTH with their values on top, the key effects below. Turning a knob shows a large screen of that parameter for 1.5 s (e.g. <code>FILTER</code> / <code>LPF 40</code>); holding an effect key shows that effect large (e.g. <code>TAPE STOP</code>, <code>REPEAT T3 · 1/16</code>).</p>
 <table><thead><tr><th>Control</th><th>Action</th></tr></thead><tbody>
 <tr><td><kbd class="k">KNOB 1–4</kbd></td><td>FILT (0 is off, left LPF, right HPF), CRUSH, THROW (throw into delay/reverb), DEPTH (with OCT UP/DN: SHIMR)</td></tr>
 <tr><td><kbd class="k">FX</kbd> + turn <kbd class="k">SELECT</kbd></td><td>the FX knob turned last back to 0 (OFF)</td></tr>
