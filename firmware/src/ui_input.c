@@ -711,6 +711,82 @@ static int fx_allowed(void) { return !ui.menu && !ui.confirm && !name_on() && !u
  * 1 PERFORM's; 2 the pass it stops being (FX let go): the detents read then are still the macros', the page's loop
  * still leaves them (a knob turning while FX is let go moves nothing under it); 0 the page's */
 static uint8_t fx_knobs;
+static uint8_t perf_last = 0xFFu;                       /* the macro turned last (FX + SELECT resets it), none: 0xFF */
+static const char *const PERF_NAME[4] = {"FILTER", "CRUSH", "THROW", "DEPTH"};
+/* SNAPSHOT (FX + OCT-) / RELOAD (FX + OCT+), Model:Cycles' TEMP SAVE / RELOAD: every track's sound as set (MODEL, SOUND,
+ * ENV, FILTER, LFO, FX, ARP, LEVEL, PAN: motion_rest, not a lock's value) and the 4 macros, in RAM only (not saved,
+ * lost at power-off). Not in it: the steps, the locks, MUTE, the track's length / speed / swing */
+static struct {
+    uint8_t ok;
+    int8_t mac[4];
+    uint16_t pre[NTRK];
+    uint8_t pre_ed[NTRK];
+    int16_t p[NTRK][P_COUNT];
+} snap;
+static int snap_skip(uint32_t id) { return id == P_MUTE || id == P_SLEN || id == P_SDIV || id == P_SSWING; }
+static void snap_take(void)
+{
+    uint32_t k, id;
+    fm1_irq_off();
+    for (k = 0; k < NTRK; k++) {
+        for (id = 0; id < P_COUNT; id++)
+            snap.p[k][id] = motion_rest(k, id);
+        snap.pre[k] = trk[k].pre;
+        snap.pre_ed[k] = trk[k].pre_ed;
+    }
+    for (k = 0; k < 4u; k++)
+        snap.mac[k] = perf_k[k];
+    fm1_irq_on();
+    snap.ok = 1;
+    ui_message("SNAPSHOT");
+}
+static void snap_reload(void)
+{
+    uint32_t k, id;
+    if (!snap.ok) {
+        ui_message("NO SNAPSHOT");
+        return;
+    }
+    fm1_irq_off();                                      /* the audio ISR must not see half a sound */
+    for (k = 0; k < NTRK; k++) {
+        track_t *t = &trk[k];
+        uint32_t m = (uint32_t)snap.p[k][P_MODEL] % NMODELS;
+        int base = (mo.base_ok >> k) & 1u;
+        lock_release(k);                                /* (the locks snap back: the next step locks again) */
+        motion_restore(k);                              /* (motion's moves back: it moves them again) */
+        if ((uint32_t)t->p[P_MODEL] != m || t->model != m)
+            drum_cut(t);
+        t->p[P_MODEL] = (int16_t)m;
+        t->model = (uint8_t)m;
+        for (id = 0; id < P_COUNT; id++)
+            if (id != P_MODEL && !snap_skip(id))
+                *motion_slot(t, id) = snap.p[k][id];
+        t->pre = snap.pre[k];
+        t->pre_ed = snap.pre_ed[k];
+        if (base)
+            motion_take_base(k);                        /* (playing: the snapshot is the new base) */
+    }
+    for (k = 0; k < 4u; k++)
+        perf_k[k] = snap.mac[k];
+    lk_gen++;                                           /* (the step LEDs' lock mask) */
+    fm1_irq_on();
+    ui.force = 1;
+    ui_message("RELOAD");
+}
+/* FX + SELECT: the macro turned last back to 0 (its off point); FX + PRESETS: all four */
+static void perf_reset(int all)
+{
+    uint32_t k;
+    if (all) {
+        for (k = 0; k < 4u; k++)
+            perf_k[k] = 0;
+        ui_message("FX ALL OFF");
+    } else if (perf_last < 4u) {
+        perf_k[perf_last] = 0;
+        ui_say(PERF_NAME[perf_last], " OFF");
+    }
+    ui.force = 1;
+}
 /* PERFORM PAGE: the screen closed (the screen under it changed, HOME, the menu, a dialog): the macros stay on; keys
  * still held stay the layer's until let go */
 static void perf_page_close(void)
@@ -749,6 +825,7 @@ static void fx_layer(uint32_t now, int home_tap)
                 if (!k && perf_k[0] && (v < 0) != (perf_k[0] < 0))
                     v = 0;                              /* FILTER: a turn across 0 stops at 0, its off point */
                 perf_k[k] = (int8_t)v;
+                perf_last = (uint8_t)k;                 /* (FX + SELECT resets it) */
                 ml_pick_act(ML_A_MAC + k);              /* (MIDI LEARN: the macro picked, as a knob's parameter) */
                 if (down && !(*t0 & FX_DEAD))
                     *t0 |= FX_OPEN;                     /* (a dead hold stays dead: a held layer key's turn
@@ -1665,7 +1742,13 @@ static void ui_input(void)
             break;
         case B_OCTDN:
         case B_OCTUP:                                   /* the STEP grid's bank; an LFO page: OCT+ its RATE MODE */
-            if (ui.ml.on) {                             /* MIDI LEARN: OCT- clear, OCT+ done (the page's wait) */
+            if (((fm1_in.buttons >> panel.btn[B_FX]) & 1u) && ui.fx_t0 && !(ui.fx_t0 & FX_DEAD)) {
+                ui.fx_t0 |= FX_OPEN;                    /* FX held: SNAPSHOT / RELOAD (no FX pages on its release) */
+                if (b == B_OCTUP)
+                    snap_reload();
+                else
+                    snap_take();
+            } else if (ui.ml.on) {                             /* MIDI LEARN: OCT- clear, OCT+ done (the page's wait) */
                 ml_oct(b == B_OCTUP);
             } else if (keys_mode()) {
                 keys_octave(b == B_OCTUP ? 1 : -1);
@@ -1741,7 +1824,9 @@ static void ui_input(void)
                 track_duck_toggle(k);
     }
     if ((s = knob_take(EN_PRESET)) != 0 && (fx_knobs || ui.layer)) {
-        /* PERFORM up: no preset loaded under it (item 7; the turn dropped) */
+        /* PERFORM up: no preset loaded under it (item 7); the turn resets the 4 macros */
+        if (fx_knobs == 1u)
+            perf_reset(1);
     } else if (s) {                                     /* PRESETS: each detent the next / previous preset, loaded */
         for (; s; s += s > 0 ? -1 : 1)                  /* (ui_preset.c: the popup) */
             preset_popup_turn(s > 0 ? 1 : -1);
@@ -1760,7 +1845,9 @@ static void ui_input(void)
     if (dt)                                             /* NEXT / PREV TRACK learned (MIDI LEARN) */
         track_select((uint32_t)clamp((int32_t)song.sel + dt, 0, NTRK - 1));
     if ((s = knob_take(EN_SELECT)) != 0 && (fx_knobs || ui.layer)) {
-        /* PERFORM up: SELECT turns no page under it (item 7; the turn dropped) */
+        /* PERFORM up: SELECT turns no page under it (item 7); the turn resets the macro turned last */
+        if (fx_knobs == 1u)
+            perf_reset(0);
     } else if (s) {                                     /* SELECT: the section's pages; SAVE's: the carousel's items;
                                                          * HOME's TRACKS mode: BPM */
         if (save_car_on())
