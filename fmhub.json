@@ -7,5 +7,6 @@
   ],
   "image": "docs/img/card.png",
   "color": "#FF6600",
-  "sounds": "licensed: Hügelton Sample Pack (Felucca Assets, Hügelton Instruments, see LICENSING.md); instrument samples CC0: Versilian Studios VSCO-2 CE / VCSL"
+  "sounds": "licensed: Hügelton Sample Pack (Felucca Assets, Hügelton Instruments, see LICENSING.md); instrument samples CC0: Versilian Studios VSCO-2 CE / VCSL",
+  "play": "https://stripedbear.github.io/freitakt/"
 }
