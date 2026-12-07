@@ -385,19 +385,19 @@ export const timeoutOf = (cmd, args = {}) => (LONG.has(cmd) || (cmd === CMD.REST
  * update mode: send nothing), null (other gear: asked only when the user searches). The name proves nothing — macOS
  * keeps the name it first saw for a device, so a Hortator FM-1 can show up as "Felucca" — INFO's answer decides. */
 export function classifyPort(name = "") {
-  if (/Update/i.test(name) && /Felucca|Hortator|FM-1/i.test(name)) return "update";
+  if (/Update/i.test(name) && /Felucca|Hortator|FREITAKT|FM-1/i.test(name)) return "update";
   if (/BLE|Bluetooth/i.test(name)) return null;
-  if (/Hortator|Felucca|FM-1/i.test(name)) return "fm1";
+  if (/Hortator|FREITAKT|Felucca|FM-1/i.test(name)) return "fm1";
   return null;
 }
 /** an INFO reply (or null: no reply after the tries) -> { ok } or { ok: false, why, message } */
 export function checkInfo(info) {
   if (!info) return { ok: false, why: "noeditor",
-    message: "This FM-1 does not answer the editor: it runs Felucca, the stock firmware or a Hortator before 1.0.0 " +
-      "(or it is busy updating). Install Hortator 1.0.0 or later to use the editor." };
-  if (info.rc || info.magic !== PROTO.magic) return { ok: false, why: "magic", message: "Not a Hortator editor device." };
+    message: "This FM-1 does not answer the editor: it runs Felucca, the stock firmware or an old Hortator " +
+      "(or it is busy updating). Install FREITAKT to use the editor." };
+  if (info.rc || info.magic !== PROTO.magic) return { ok: false, why: "magic", message: "Not a FREITAKT editor device." };
   if (info.major > PROTO.major) return { ok: false, why: "newer",
-    message: `This FM-1 runs a newer Hortator (editor protocol ${info.major}): use the editor from its release.` };
+    message: `This FM-1 runs a newer FREITAKT (editor protocol ${info.major}): use the editor from its release.` };
   if (info.major < PROTO.major) return { ok: false, why: "older", message: "Update this FM-1 to use the editor." };
   return { ok: true };
 }

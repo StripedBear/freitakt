@@ -92,7 +92,7 @@ async function onConnect(opts = {}) {
   const btn = $("#connect");
   if (!single.held && !(await single.claim())) { taken(TAKEN); return; }
   btn.disabled = true;
-  say({ message: opts.all ? "Asking every MIDI port for a Hortator FM-1…" : "Looking for a Hortator FM-1…" });
+  say({ message: opts.all ? "Asking every MIDI port for a FREITAKT FM-1…" : "Looking for a FREITAKT FM-1…" });
   try {
     const r = await connect(await access(), { all: !!opts.all });
     if (!r.ok) { say(r); return; }
