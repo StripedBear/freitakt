@@ -22,7 +22,7 @@ const PIECES = {                                     // data-piece -> its module
 // mode), as the chapter's "On the panel"
 const PAGES = {
   voices: [{ sel: 0 }, { tap: 'EDIT' }],                       // SOUND 1/3
-  comp: [{ tap: 'HOME' }, { enc: 'SELECT' }],                   // the HOME screen, SELECT on: COMP 2/3
+  comp: [{ tap: 'FX' }, { tap: 'FX' }, { tap: 'FX' }, { tap: 'FX' }, { tap: 'FX' }],   // FX's 5th page: COMP
   lfo: [{ sel: 0 }, { tap: 'LFO' }],                           // LFO 1
   seq: [{ sel: 1 }, { tap: 'SEQ' }],                           // STEP 1/4
   fx: [{ sel: 1 }, { hold: 'FX' }],                            // the PERFORM layer, FX held

@@ -6,7 +6,7 @@
 // (worklet.js 'fm1lab': the same calls, heard live). Ids come from lab_ids.json, made from the firmware's enums.
 import { Fm1Sim } from './engine.js';
 
-const PROBE = { gr: 0, lfo: 4, fired: 68, idx: 72, muteQ: 88, muted: 89, watch: 90 };   // sim_lab.c lab_probe_t (92 B)
+// sim_lab.c lab_probe_t: its offsets and the track count come with the ids (sim_ids.c), as the firmware's NTRK
 
 export class Lab {
   static async create(bytes, ids) { return new Lab(await Fm1Sim.create(bytes), ids); }
@@ -98,8 +98,8 @@ export class Lab {
     const n = this.x.lab_probe_count(), size = this.x.lab_probe_size(), base = this.x.lab_probes();
     const v = new DataView(this.x.memory.buffer, base, n * size), out = [];
     for (let i = 0; i < n; i++) {
-      const o = i * size, lfo = [], idx = [];
-      for (let k = 0; k < 8; k++) {
+      const o = i * size, lfo = [], idx = [], PROBE = this.ids.probe;
+      for (let k = 0; k < this.ids.ntrk; k++) {
         lfo.push([v.getInt32(o + PROBE.lfo + 8 * k, true), v.getInt32(o + PROBE.lfo + 8 * k + 4, true)]);
         idx.push(v.getUint16(o + PROBE.idx + 2 * k, true));
       }

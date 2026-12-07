@@ -23,7 +23,7 @@ const CHANGES = [
   ['let lang = (navigator.language || "en").toLowerCase().startsWith("ja") ? "ja" : "en";', 'const lang = "en";'],
   ['  $("lang").textContent = t("other");\n', ''],
   ['$("lang").addEventListener("click", () => { lang = lang === "ja" ? "en" : "ja"; applyLang(); });\n', ''],
-  ['say(`Felucca ${meta.version}`);', 'say(`Hortator ${meta.version}`);'],
+  ['say(`Felucca ${meta.version}`);', 'say(`FREITAKT ${meta.version}`);'],
   // the install count (2026-10-22): one GoatCounter event after Done, never awaited (web/sim/counter.js)
   ['if (k === "done") { $("bar").value = 100; sayK("done"); }',
     'if (k === "done") { $("bar").value = 100; sayK("done"); countInstall(meta.version); }'],
@@ -64,10 +64,10 @@ test('installer: English only, every message the logic can show is still there',
   for (const [, k] of NOW.matchAll(/data-t="(\w+)"/g)) assert.equal(typeof now.en[k], 'string', `data-t ${k}`);
 });
 
-test('installer: named Hortator, no language switch, /*LIB*/ and /*META*/ kept for make_site.py', () => {
+test('installer: named FREITAKT, no language switch, /*LIB*/ and /*META*/ kept for make_site.py', () => {
   assert.match(NOW, /<html lang="en">/);
-  assert.match(NOW.match(/<title>(.*)<\/title>/)[1], /Hortator/);
-  assert.match(NOW.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1], /Hortator/);
+  assert.match(NOW.match(/<title>(.*)<\/title>/)[1], /FREITAKT/);
+  assert.match(NOW.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1], /FREITAKT/);
   assert.doesNotMatch(NOW, /FM-1 Drums|FM-1 DRUMS/, 'the old name is gone');
   assert.doesNotMatch(NOW, /id="lang"/);
   assert.equal(NOW.split('/*LIB*/').length, 2);
@@ -97,9 +97,9 @@ test('landing: hero (with the device and the #play end), features, install; inst
   assert.match(LANDING, /href="webapp\/installer\/"/);
   assert.match(LANDING, /href="#play"/);
   assert.match(LANDING, /href="source\.tar\.gz"/);
-  assert.match(LANDING.match(/<title>(.*)<\/title>/)[1], /Hortator/);
+  assert.match(LANDING.match(/<title>(.*)<\/title>/)[1], /FREITAKT/);
   assert.doesNotMatch(LANDING, /FM-1 Drums|FM-1 DRUMS/, 'the old name is gone');
-  assert.match(LANDING, /galley/, 'the name\'s origin is told');
+  assert.match(LANDING, /Free takt/, 'the name\'s origin is told');
   assert.match(LANDING, /id="device"/, 'the simulator is on the page');
 });
 
@@ -179,7 +179,7 @@ test('manual: the panel map lists every knob and button, with the keys; every gu
   for (const c of mapped) assert.ok(labels.has(c) || c === 'white' || c === 'black', `${c} is not on the panel`);
   for (const [, k] of list.matchAll(/<b>([^<]+)<\/b>/g)) assert.ok(labels.has(k), `map: ${k} is not on the panel`);
   const guides = [...sec.matchAll(/<li class="guide" id="m-(\w+)">([\s\S]*?)<\/li>/g)];
-  assert.equal(guides.length, 12, 'twelve guides (step copy the 3rd, Bluetooth the 11th)');
+  assert.equal(guides.length, 13, 'thirteen guides (FREITAKT adds patterns and chains; step copy the 3rd)');
   for (const [, id, g] of guides) {
     assert.match(g, /<h3>[^<]+<\/h3>/, `${id}: its title`);
     const where = g.match(/<p class="where">([\s\S]*?)<\/p>/)?.[1];
@@ -188,7 +188,7 @@ test('manual: the panel map lists every knob and button, with the keys; every gu
     assert.ok(keys.length, `${id}: names a control`);
     for (const k of keys) assert.ok(labels.has(k), `${id}: ${k} is not on the panel`);
   }
-  assert.match(sec, /href="https:\/\/github\.com\/DeadActive\/hortator#readme"/, 'the whole manual: the README');
+  assert.match(sec, /href="https:\/\/github\.com\/StripedBear\/freitakt#readme"/, 'the whole manual: the README');
   assert.match(LANDING.slice(0, LANDING.indexOf('id="scene"')), /<a href="manual\/">Guide<\/a>/, 'the nav has a Guide button to the full manual');
   assert.match(LANDING, /id="more-cue" href="#manual"/, 'More below leads to the on-page manual');
   const foot = LANDING.slice(LANDING.indexOf('<footer'), LANDING.indexOf('</footer>'));
@@ -214,7 +214,7 @@ test('Controls opens its help over the hero stage, next to the button (not below
 
 test('footer: the name and its origin, the ways around the page, the credits and the licence', () => {
   const foot = LANDING.slice(LANDING.indexOf('<footer'), LANDING.indexOf('</footer>'));
-  assert.match(foot, /HORTATOR/);
+  assert.match(foot, /FREITAKT/);
   for (const href of ['#play', 'webapp/installer/', '#install', 'source.tar.gz']) assert.ok(foot.includes(`href="${href}"`), href);
   for (const credit of ['Felucca', 'Leo Kuroshita', 'DEADACTIVE', 'Terminus', 'CC0', 'GPL-3.0', 'not affiliated',
                         'Mutable Instruments', 'Emilie Gillet', 'DaisySP', 'Electrosmith', 'Joe Landers', 'Gearmulator',
@@ -249,7 +249,7 @@ test('make_site: the front page is the landing page with the simulator beside it
   execFileSync(py, ['-c', 'import sys; sys.path.insert(0, "web"); import make_site; make_site.main(*sys.argv[1:])',
     'build/sim/package.fwsc', 'drum-0.0.0+test', out], { stdio: 'pipe' });
   const front = readFileSync(`${out}/index.html`, 'utf8');
-  assert.match(front, /HORTATOR/, 'the landing page, not the old redirect');
+  assert.match(front, /FREITAKT/, 'the landing page, not the old redirect');
   assert.match(front, /app\.js\?v=[0-9a-f]+/, 'the stamped build');
   for (const f of ['fm1sim.wasm', 'app.js', 'worklet.js', 'reel.bin.gz', 'reel.json', 'version.json', 'source.tar.gz'])
     assert.ok(existsSync(`${out}/${f}`), f);
@@ -257,7 +257,7 @@ test('make_site: the front page is the landing page with the simulator beside it
     'terminus.woff', 'terminus-license.txt'])        // the pieces, the screens' clips, the typeface and its licence
     assert.ok(existsSync(`${out}/${f}`), `${f} is published`);
   for (const f of ['reel.bin', 'features.bin', 'reel.hash', 'package.fwsc']) assert.ok(!existsSync(`${out}/${f}`), `${f} is not published`);
-  assert.match(readFileSync(`${out}/webapp/installer/index.html`, 'utf8'), /Install Hortator/);
+  assert.match(readFileSync(`${out}/webapp/installer/index.html`, 'utf8'), /Install FREITAKT/);
   rmSync(out, { recursive: true, force: true });
 });
 
@@ -375,10 +375,10 @@ const chapter = id => {
 };
 const words = html => html.replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#8209;/g, ' ').replace(/\s+/g, ' ');
 
-test('the engine count is the firmware\'s, in the hero and the voices chapter: 45 in three banks, MD first', () => {
+test('the engine count is the firmware\'s, in the hero and the voices chapter: 46 in three banks, MD first', () => {
   assert.deepEqual([FW.names.length, FW.md.length, FW.trx.length, FW.efm.length, FW.modern.length, FW.classic.length],
-    [45, 21, 13, 8, 10, 14], 'the firmware changed: update the page and this line');
-  assert.deepEqual([FW.factory, FW.user, FW.mdPresets], [151, 96, 55]);
+    [46, 21, 13, 8, 11, 14], 'the firmware changed: update the page and this line');
+  assert.deepEqual([FW.factory, FW.user, FW.mdPresets], [156, 96, 55]);
   const hero = words(LANDING.slice(LANDING.indexOf('id="hero-copy"'), LANDING.indexOf('id="scroll-cue"')));
   assert.match(hero, new RegExp(`\\b${FW.names.length} (drum |sound )?engines\\b`), 'the hero tells the count');
   assert.match(hero, new RegExp(`\\b${FW.md.length}\\b[^.]*Machinedrum`), 'and the MD bank\'s');
@@ -389,7 +389,7 @@ test('the engine count is the firmware\'s, in the hero and the voices chapter: 4
     assert.match(v, new RegExp(`\\b${n}\\b[^.;:]*${what}|${what}[^.;:]*\\b${n}\\b`), `${n} ${what}`);
   assert.ok(v.indexOf('MD') < v.indexOf('MODERN') && v.indexOf('MODERN') < v.indexOf('CLASSIC'), 'told MD, MODERN, CLASSIC');
   assert.doesNotMatch(LANDING, /Twenty-three|23 drum models/i, 'the old count is gone');
-  const claim = 'Machinedrum is a trademark of Elektron; Hortator is not affiliated.';
+  const claim = 'Machinedrum and Model:Cycles are trademarks of Elektron; FREITAKT is not affiliated.';
   assert.equal(words(LANDING).split(claim).length, 2, 'the trademark line, once');
   assert.doesNotMatch(LANDING, /id="f-md"|data-piece="md"/, 'no Machinedrum chapter');
 });

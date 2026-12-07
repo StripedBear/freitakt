@@ -224,7 +224,7 @@ async function counter() {
   const site = { protocol: "https:", hostname: "deadactive.github.io" };
   const calls = [];
   const spy = (url, opt) => { calls.push([url, opt]); return Promise.resolve({ ok: true }); };
-  ok(GC_CODE === "deadactive" && counterOn(site), "counter: the site's code, deadactive: on at the published site");
+  ok(GC_CODE === "" && !counterOn(site) && counterOn(site, "x"), "counter: FREITAKT ships it off; on at the published site with a code");
   ok(!counterOn(site, "") && countInstall("0.23.0", { code: "", loc: site, fetch: spy }) === false && calls.length === 0,
     "counter: off without a code: no ping");
   ok(await installCount({ code: "", loc: site, fetch: spy }) === null && calls.length === 0, "counter: off: no read");
@@ -269,10 +269,10 @@ async function counter() {
       createElement: (tag) => ({ tag, dataset: {}, setAttribute(k, v) { this[k] = v; } }), head: { append: (e) => added.push(e) } };
   };
   const d1 = fakeDoc();
-  ok(loadPageCounter({ doc: d1, loc: site }) === true && d1.added.length === 1 && d1.added[0].tag === "script"
+  ok(loadPageCounter({ doc: d1, loc: site, code: "deadactive" }) === true && d1.added.length === 1 && d1.added[0].tag === "script"
     && d1.added[0].src === "https://gc.zgo.at/count.js" && d1.added[0].async === true
     && d1.added[0]["data-goatcounter"] === "https://deadactive.goatcounter.com/count", "counter: count.js on the site, async, https");
-  ok(loadPageCounter({ doc: d1, loc: site }) === false && d1.added.length === 1, "counter: count.js added once");
+  ok(loadPageCounter({ doc: d1, loc: site, code: "deadactive" }) === false && d1.added.length === 1, "counter: count.js added once");
   for (const loc of [{ protocol: "http:", hostname: "127.0.0.1" }, { protocol: "http:", hostname: "localhost" }, undefined]) {
     const d = fakeDoc();
     ok(loadPageCounter({ doc: d, loc }) === false && d.added.length === 0, `counter: no count.js on ${loc ? loc.hostname : "no page"}`);
@@ -304,7 +304,7 @@ async function simLocks() {
   ok(env && /STEPS \/ TRACKS/.test(env.tip || "") && /lock/.test(env.tip || ""), "sim: ENV has a tip (STEPS / TRACKS, locks)");
   const page = readFileSync(join(HERE, "sim/index.html"), "utf8");
   const seq = page.slice(page.indexOf('id="f-seq"'), page.indexOf('data-piece="seq"'));
-  ok(/parameter lock/i.test(seq) && /<b>ENV<\/b>/.test(seq), "sim: the features' steps chapter names parameter locks and ENV");
+  ok(/parameter lock/i.test(seq) && /<b>SEL<\/b> unlit/.test(seq), "sim: the features' steps chapter names parameter locks and SEL unlit (FREITAKT)");
 }
 
 /* ------------------------------------------------- the simulator: live cue, variations, FILL, COPY (2026-10-26) --- */
@@ -317,8 +317,8 @@ async function simCue() {
   const seq = page.slice(page.indexOf('id="f-seq"'), page.indexOf('data-piece="seq"'));
   ok(/variation/i.test(seq) && /FILL/.test(seq) && /COPY/.test(seq) && /PASTE/.test(seq),
     "sim: the features' steps chapter names variations, FILL and COPY / PASTE");
-  ok(/black keys? variation/i.test(save.tip || "") && !/5-12/.test(save.tip || "") && /the black keys a variation/i.test(seq) &&
-    !/5–12/.test(seq), "sim: the variations are on the black keys with SAVE (its tip, the steps chapter), no longer keys 5-12");
+  ok(/black keys? variation/i.test(save.tip || "") && !/5-12/.test(save.tip || "") && /black keys 1–8 a variation/i.test(seq) &&
+    !/5–12/.test(seq), "sim: the variations are on the black keys (SAVE's tip; with GLO in the steps chapter), no longer keys 5-12");
   ok(!/black keys queue a variation on HOME/i.test(seq), "sim: the bare black keys no longer queue variations (FREITAKT)");
 }
 

@@ -82,16 +82,26 @@ test('the fresh boot leaves dirty flash sectors; a new instance boots from them 
 });
 
 test('releaseAll lets go of held keys and buttons', async () => {
-  const sim = await boot();
-  run(sim, 4096);
-  tap(sim, B_HOME);                                 // HOME's second mode (power-on: TRACKS, the keys its steps)
-  sim.key(20, true);                                // (C#5: the first 8 black keys are the variations)
-  run(sim, 2048);
-  assert.ok((sim.keyLeds() >>> 20) & 1, 'held key lit');
-  sim.releaseAll();
-  run(sim, 2048);
-  assert.equal(sim.keyLeds(), 1 << 0 | 1 << 1,
-    'released: only the selected track\'s key (track 1: key 0) and the playing variation\'s (1: F#3) stay lit');
+  // FREITAKT: a held key lights nothing by itself, so compare with a plain release: the same LEDs and screen
+  const held = async (k, b) => {
+    const sim = await boot();
+    run(sim, 4096);
+    tap(sim, B_HOME);
+    sim.key(k, true);
+    sim.btn(b, true);
+    run(sim, 2048);
+    return sim;
+  };
+  for (const k of [1, 20]) {
+    const a = await held(k, B_EDIT), b = await held(k, B_EDIT);
+    a.releaseAll();
+    b.key(k, false);
+    b.btn(B_EDIT, false);
+    run(a, 4096);
+    run(b, 4096);
+    assert.equal(a.keyLeds(), b.keyLeds(), `key ${k}: the LEDs as after a plain release`);
+    assert.equal(hash(a.fb()), hash(b.fb()), `key ${k}: the screen as after a plain release`);
+  }
 });
 
 // ---- controls.js: the panel's data, checked against the firmware
@@ -383,7 +393,7 @@ test('lab: ids from the firmware, a voice rendered, the probes parsed', async ()
   const probes = lab.probes();
   assert.ok(probes.length > 100);
   assert.ok(probes.some(p => p.fired & 1), 'the kick fired');
-  assert.equal(probes[0].lfo.length, 8);
+  assert.equal(probes[0].lfo.length, ids.ntrk);
 });
 
 // ---- the pieces' measurements (lab_dsp.js) on what the firmware rendered
@@ -534,19 +544,20 @@ test('features reel: a clip per chapter (not Bluetooth: no page), each over 5 s,
     reel.apply(i, fb);
     if (i % 15 === 0) seen.add(fb.reduce((h, v) => (h * 31 + v) >>> 0, 7));
   }
-  assert.ok(seen.size > reel.frames / 15 * 0.9, `${seen.size} different screens in ${reel.frames / 15} s`);
+  // FREITAKT: a knob's popup is one big value, still once the knob is at its end, so a few seconds repeat
+  assert.ok(seen.size > reel.frames / 15 * 0.8, `${seen.size} different screens in ${reel.frames / 15} s`);
 });
 
 test('lab ids: the models by their shown names, each in its bank, the MODEL list MD -> MODERN -> CLASSIC; every DM the pages name exists', () => {
   const ids = JSON.parse(readFileSync(join(DIR, 'lab_ids.json'), 'utf8'));
-  assert.equal(ids.models.length, 45);
+  assert.equal(ids.models.length, 46);
   for (const m of ids.models) assert.equal(ids.DM[m.name], m.id, m.name);
   const banks = ids.list.map(id => ids.models[id].bank);
   assert.deepEqual(ids.banks, ['MACHINEDRUM', 'MODERN', 'CLASSIC']);
-  assert.deepEqual([0, 1, 2].map(b => banks.filter(x => x === b).length), [21, 10, 14]);
+  assert.deepEqual([0, 1, 2].map(b => banks.filter(x => x === b).length), [21, 11, 14]);
   assert.deepEqual(banks, [...banks].sort((a, b) => a - b), 'the list runs bank by bank');
   assert.equal(ids.models[ids.list[0]].name, 'BDTRX');
-  assert.deepEqual([ids.presets.factory, ids.presets.user], [151, 96]);
+  assert.deepEqual([ids.presets.factory, ids.presets.user], [156, 96]);
   for (const f of readdirSync('web/sim').filter(f => f.endsWith('.js')))
     for (const [, n] of readFileSync(`web/sim/${f}`, 'utf8').matchAll(/\bDM\.(\w+)/g))
       assert.ok(n in ids.DM, `${f}: DM.${n} is not a model`);

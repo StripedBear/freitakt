@@ -13,7 +13,7 @@
 /* b tap a button, B / U hold / let go of one; e turn an encoder by val; s turn it by val every frame for n frames;
  * k tap a note key, K / u hold / let go of one (note keys 0 = F3 .. 26 = G5) */
 typedef struct { float t; char what; uint8_t id; int8_t val; uint8_t n; } act_t;
-typedef struct { const char *name; float seconds; const act_t *acts; uint32_t n; } clip_t;
+typedef struct { const char *name; float seconds; const act_t *acts; uint32_t n; } reel_clip_t;
 
 #define W1 0u                                             /* the white keys used: track 1 .. 4 (TRACKS, COMP) and */
 #define W2 2u                                             /* the steps 1 .. 6 on SEQ */
@@ -35,8 +35,9 @@ static const act_t VOICES[] = {                           /* SOUND: the MODEL li
 };
 static const act_t COMP[] = {                             /* COMP: keyed by track 1, three tracks ducked, THR / RATIO /
                                                            * REL to their ends while the meter answers (from TRACKS:
-                                                           * HOME to the HOME screen, SELECT to COMP 2/3) */
-    {0.3f, 'b', B_HOME, 0, 0}, {0.6f, 'e', EN_SELECT, 1, 0},
+                                                           * FX tapped to its COMP page) */
+    {0.1f, 'b', B_FX, 0, 0}, {0.25f, 'b', B_FX, 0, 0}, {0.4f, 'b', B_FX, 0, 0}, {0.55f, 'b', B_FX, 0, 0},
+    {0.7f, 'b', B_FX, 0, 0},                            /* FREITAKT: COMP is FX's 5th page (FILTER FX INSERT x2) */
     {0.9f, 'e', EN_K1, 1, 0},
     {1.3f, 'k', W2, 0, 0}, {1.6f, 'k', W3, 0, 0}, {1.9f, 'k', W4, 0, 0},
     {2.4f, 's', EN_K2, -5, 18}, {3.8f, 's', EN_K3, 6, 18}, {5.2f, 's', EN_K4, 6, 16},
@@ -71,7 +72,7 @@ static const act_t FX[] = {                               /* FILTER's CUT swept,
     {10.0f, 'U', B_FX, 0, 0},
 };
 #define CLIP(name, s, a) {name, s, a, sizeof a / sizeof a[0]}
-static const clip_t CLIPS[] = {
+static const reel_clip_t CLIPS[] = {
     CLIP("voices", 10.0f, VOICES), CLIP("comp", 8.2f, COMP), CLIP("lfo", 10.0f, LFO),
     CLIP("seq", 8.0f, SEQ), CLIP("fx", 10.6f, FX),
 };
@@ -109,7 +110,7 @@ int main(int argc, char **argv)
     put16(f, FPS);
     put32(f, total);
     for (c = 0; c < NCLIPS; c++) {
-        const clip_t *cl = &CLIPS[c];
+        const reel_clip_t *cl = &CLIPS[c];
         uint32_t frame, next = 0, k, sweep_left[8] = {0};
         int8_t sweep_val[8] = {0};
         sim_flash_reset();

@@ -15,7 +15,7 @@ typedef struct {
     uint16_t idx[NTRK];                                /* t->seq_idx */
     uint8_t mute_q, muted;                             /* bit k: a mute / unmute waiting for the bar; track k muted */
     int16_t watch;                                     /* the knob lab_watch names (its value now: LFO, MOTION) */
-} lab_probe_t;                                         /* 92 bytes; lab.js reads it by these offsets */
+} lab_probe_t;                                         /* lab.js reads it by the offsets sim_ids.c lists */
 
 static float lab_out[LAB_MAX_FRAMES];
 static lab_probe_t lab_ring[LAB_PROBES];

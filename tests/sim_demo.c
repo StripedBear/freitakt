@@ -18,24 +18,24 @@ typedef struct {
     int16_t level;                                       /* every track's LEVEL (P_LEVEL), 0: the default */
 } sim_kit_t;
 
-static const sim_kit_t SIM_KITS[4] = {
-    {{DM_KTRX, DM_SDTRX, DM_CPTRX, DM_CHTRX, DM_OHTRX, DM_XTTRX, DM_RSTRX, DM_CYTRX},
-     {KEEP, KEEP, KEEP, KEEP, KEEP, KEEP, KEEP, KEEP}, {-1, -1, -1, -1, -1, -1, -1, -1},
+static const sim_kit_t SIM_KITS[4] = {                  /* FREITAKT: 6 tracks */
+    {{DM_KTRX, DM_SDTRX, DM_CPTRX, DM_CHTRX, DM_OHTRX, DM_RSTRX},
+     {KEEP, KEEP, KEEP, KEEP, KEEP, KEEP}, {-1, -1, -1, -1, -1, -1},
      {"X..x..x...x..x..", "....X.......X...", "....x.......x..x", "x.x.x.x.x.x.x.x.", "..x...x...x...x.",
-      "..........x.x.xX", ".x.....x...x....", "X..............."}, {0}, 0, 120},
-    {{DM_BDEFM, DM_SDEFM, DM_CPEFM, DM_HHEFM, DM_CYEFM, DM_XTEFM, DM_RSEFM, DM_CBEFM},
-     {KEEP, KEEP, KEEP, KEEP, KEEP, KEEP, KEEP, KEEP}, {-1, -1, -1, -1, 40, -1, -1, -1},
+      ".x.....x...x...."}, {0}, 0, 120},
+    {{DM_BDEFM, DM_SDEFM, DM_CPEFM, DM_HHEFM, DM_CYEFM, DM_RSEFM},
+     {KEEP, KEEP, KEEP, KEEP, KEEP, KEEP}, {-1, -1, -1, -1, 40, -1},
      {"X...x...x...x...", "....X.......X..x", "....x.......x...", "xxxxxxxxxxxxxxXx", "..x...x...x...x.",
-      "...x.....x....x.", ".x....x...x.....", "......x.x.....x."}, {0}, 0},
-    {{DM_KBOOM, DM_SSNAP, DM_SCRAK, DM_HMETL, DM_HNOIS, DM_KPUNC, DM_ACID, DM_SSNAP},
-     {0, 0, 0, 0, 0, 0, 0, 12}, {-1, -1, -1, -1, -1, 40, -1, 10},
+      ".x....x...x....."}, {0}, 0},
+    {{DM_KBOOM, DM_SSNAP, DM_SCRAK, DM_HMETL, DM_HNOIS, DM_ACID},
+     {0, 0, 0, 0, 0, 0}, {-1, -1, -1, -1, -1, -1},
      {"X..x..x...x..x..", "....X.......X...", "....x.......x..x", "x.x.x.x.x.x.x.x.", "..x...x...x...x.",
-      "X.......X.......", "X.xxX.xxX.xxX.xX", ".x.....x...x...."},
+      "X.xxX.xxX.xxX.xX"},
      {-24, 0, -12, -24, -21, 0, -17, -12, -24, 0, -14, -24, -19, 0, -24, -12}, "...s.......s...."},
-    {{DM_B2TRX, DM_SDEFM, DM_CPTRX, DM_HHEFM, DM_OHTRX, DM_BDEFM, DM_XTTRX, DM_CYEFM},
-     {KEEP, KEEP, KEEP, KEEP, KEEP, KEEP, KEEP, KEEP}, {-1, -1, -1, -1, -1, -1, -1, -1},
+    {{DM_B2TRX, DM_SDEFM, DM_CPTRX, DM_HHEFM, DM_OHTRX, DM_XTTRX},
+     {KEEP, KEEP, KEEP, KEEP, KEEP, KEEP}, {-1, -1, -1, -1, -1, -1},
      {"X...x...x...x...", "....X.......X...", "....x.......x..x", "x.x.x.x.x.x.x.x.", "..x...x...x...x.",
-      "..x.......x..x..", "..........x.x.xX", "X..............."}, {0}, 0},
+      "..........x.x.xX"}, {0}, 0},
 };
 
 #define SIM_OLD_N 21u                                    /* the kits' models: K808 .. HNOIS (enum order) */

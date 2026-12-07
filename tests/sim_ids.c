@@ -3,6 +3,7 @@
 /* The lab's ids for the landing page (web/sim/lab.js): the firmware's parameter, global, model and effect ids with
  * their labels, ranges, defaults and name tables, printed as JSON at build time (tools/build_sim.sh -> lab_ids.json),
  * so the page never carries a copy of a number. A name the firmware drops fails this build. */
+#include <stddef.h>
 #include "sim_core.c"
 #include <stdio.h>
 
@@ -138,7 +139,11 @@ int main(void)
         str(s);
         printf("}");
     }
-    printf("],\n\"probe_size\": %u, \"max_frames\": %u, \"fs\": %u\n}\n", (unsigned)sizeof(lab_probe_t),
-           (unsigned)LAB_MAX_FRAMES, (unsigned)FS);
+    printf("],\n\"probe_size\": %u, \"max_frames\": %u, \"fs\": %u, \"ntrk\": %u,\n\"probe\": {\"gr\": %u, \"lfo\": %u, \"fired\": %u, "
+           "\"idx\": %u, \"muteQ\": %u, \"muted\": %u, \"watch\": %u}\n}\n", (unsigned)sizeof(lab_probe_t),
+           (unsigned)LAB_MAX_FRAMES, (unsigned)FS, (unsigned)NTRK, (unsigned)offsetof(lab_probe_t, gr),
+           (unsigned)offsetof(lab_probe_t, lfo), (unsigned)offsetof(lab_probe_t, fired),
+           (unsigned)offsetof(lab_probe_t, idx), (unsigned)offsetof(lab_probe_t, mute_q),
+           (unsigned)offsetof(lab_probe_t, muted), (unsigned)offsetof(lab_probe_t, watch));
     return 0;
 }

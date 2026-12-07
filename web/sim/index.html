@@ -5,8 +5,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hortator: drum-machine firmware for the M-VAVE FM-1</title>
-<meta name="description" content="Hortator turns the M-VAVE FM-1 into a six-track drum machine with 45 drum engines, 21 of them measured from the Machinedrum. Play it in your browser, then install it over USB.">
+<title>FREITAKT: Model:Cycles-style firmware for the M-VAVE FM-1</title>
+<meta name="description" content="FREITAKT turns the M-VAVE FM-1 into a six-track groovebox with an Elektron Model:Cycles-style workflow. Play it in your browser, then install it over USB.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -14,10 +14,10 @@
 <link rel="stylesheet" href="sim.css">
 </head>
 <body>
-<section id="hero" class="hero" aria-label="Hortator">
+<section id="hero" class="hero" aria-label="FREITAKT">
   <div class="hero-stage" id="stage">
     <nav class="hero-nav">
-      <span class="silk">HORTATOR</span>
+      <span class="silk">FREITAKT</span>
       <span class="nav-links"><a href="manual/">Guide</a><a href="webapp/editor/">Editor</a><a href="webapp/installer/">Install</a></span>
     </nav>
 
@@ -39,10 +39,10 @@
 
     <div class="hero-copy" id="hero-copy">
       <h1>Six tracks of drums, inside the M&#8209;VAVE&nbsp;FM&#8209;1.</h1>
-      <p>Custom firmware by DEADACTIVE, named after the drummer who kept a Roman galley's rowers in time. Scroll on
+      <p>Custom firmware by StripedBear with a Model:Cycles-style workflow, a fork of Hortator by DEADACTIVE. Scroll on
         to play the real firmware in your browser.</p>
-      <p class="hero-count"><b>45</b> drum engines in three banks: <b>21</b> measured from the Machinedrum (13 TRX,
-        8 EFM), <b>10</b> modern, <b>14</b> classic. <b>151</b> factory presets, <b>96</b> user slots.</p>
+      <p class="hero-count"><b>46</b> drum engines in three banks: <b>21</b> measured from the Machinedrum (13 TRX,
+        8 EFM), <b>11</b> modern, <b>14</b> classic. <b>156</b> factory presets, <b>96</b> user slots.</p>
       <p class="hero-actions">
         <a class="cta" href="#play">Play it</a>
         <span class="cta-slot"><a class="cta ghost" href="webapp/installer/">Install on your FM-1</a><span class="install-count" id="install-count" hidden></span></span>
@@ -97,7 +97,7 @@
   <header class="manual-head">
     <h2 id="manual-title">How to play it.</h2>
     <p>Every control, then ten things to do with them. Each works in the simulator above as on the FM&#8209;1. The whole
-      manual is in the <a href="https://github.com/DeadActive/hortator#readme" target="_blank" rel="noopener">README</a>,
+      manual is in the <a href="https://github.com/StripedBear/freitakt#readme" target="_blank" rel="noopener">README</a>,
       and the <a href="manual/">full searchable manual</a> has every page and parameter.</p>
   </header>
 
@@ -111,36 +111,39 @@
       <ul>
         <li data-ctl="MASTER"><b>MASTER</b> The volume: the speaker, the headphones and USB audio.</li>
         <li data-ctl="SELECT"><b>SELECT</b> Turns a section's pages and moves the menu's cursor. On TRACKS: the tempo.</li>
-        <li data-ctl="ALGORITHM"><b>ALGORITHM</b> Picks the track, on any page.</li>
+        <li data-ctl="ALGORITHM"><b>ALGORITHM</b> KEYS on (SEL lit): picks the track, on any page. KEYS off: the NOTE
+          of the held steps, or of the track.</li>
         <li data-ctl="PRESETS"><b>PRESETS</b> Loads the next or the previous preset onto the track.</li>
-        <li data-ctl="KNOB1 KNOB2 KNOB3 KNOB4"><b>KNOB1</b> to <b>KNOB4</b> Edit the four values on the screen.</li>
+        <li data-ctl="KNOB1 KNOB2 KNOB3 KNOB4"><b>KNOB1</b> to <b>KNOB4</b> Edit the four rows on the screen. A turn shows
+          the value large for 1.5 s.</li>
       </ul>
       <h3>Buttons</h3>
       <ul>
-        <li data-ctl="HOME"><b>HOME</b> TRACKS (levels, lengths, pans) and HOME (the scope, the track's first four knobs);
-          a tap switches. Hold it: the menu.</li>
+        <li data-ctl="HOME"><b>HOME</b> HOME and TRACKS (the mixer); a tap switches. Hold it: the menu.</li>
         <li data-ctl="EDIT"><b>EDIT</b> The track's sound: its model and knobs. Hold it: the PRESETS list.</li>
-        <li data-ctl="SEQ"><b>SEQ</b> The steps on the white keys, then PATTERN and MOTION. Hold it: the step
-          tools, copy and paste. Hold it and press black keys 1 to 6: mute tracks 1 to 6.</li>
-        <li data-ctl="FX"><b>FX</b> FILTER, FX, INSERT (and SRR). Hold it: PERFORM.</li>
-        <li data-ctl="LFO"><b>LFO</b> The track's two LFOs, then DEST: what they move.</li>
-        <li data-ctl="ENV"><b>ENV</b> STEPS: the white keys are the track's steps on every page, for locks.</li>
-        <li data-ctl="SEL"><b>SEL</b> A tap: KEYS, the keys play the selected track, a keyboard. Hold it and press black
-          keys 1 to 6: select tracks 1 to 6.</li>
-        <li data-ctl="GLO"><b>GLO</b> A tap: GLOBAL (tempo, swing, clock, MIDI channel, sync, routing, thru, metronome), then the delay, the reverb and the chorus. Hold it with a
-          white key: queue that pattern (two or more: a chain); with the top C# or D#: variation 1 or 2.</li>
-        <li data-ctl="SAVE"><b>SAVE</b> PROJECT (save, load and name slots A to D), then TOOLS.</li>
+        <li data-ctl="SEQ"><b>SEQ</b> PATTERN: the track's LEN, DIV, swing and MLEN. Hold it and press black keys 1 to 6:
+          mute tracks 1 to 6.</li>
+        <li data-ctl="FX"><b>FX</b> FILTER, FX sends, INSERT and COMP. Hold it: PERFORM, the live FX.</li>
+        <li data-ctl="LFO"><b>LFO</b> The track's LFO, then DEST: what it moves.</li>
+        <li data-ctl="ENV"><b>ENV</b> The track's envelope: ATTACK, DECAY and the filter envelope.</li>
+        <li data-ctl="ARP"><b>ARP</b> ARP 1 and ARP 2: RTRG, arpeggios, rolls. Hold it and press black keys 1 to 6: solo.</li>
+        <li data-ctl="SEL"><b>SEL</b> A tap: KEYS (lit, the keys play the track) or STEPS (unlit, the white keys are the
+          steps on every page). Hold it and press black keys 1 to 6: select tracks 1 to 6.</li>
+        <li data-ctl="GLO"><b>GLO</b> A tap: the global pages (MIDI OUT, delay, reverb, chorus). Hold it with white keys 1 to 4:
+          queue pattern A to D (two or more: a chain); with black keys 1 to 8: a variation.</li>
+        <li data-ctl="SAVE"><b>SAVE</b> PROJECT, TOOLS and COPY. Hold it: the map of patterns and variations.</li>
         <li data-ctl="PLAY"><b>PLAY</b> Play and stop.</li>
-        <li data-ctl="REC"><b>REC</b> Arms tracks to record: on TRACKS the selected one, on any other page all of them.</li>
-        <li data-ctl="OCT- OCT+"><b>OCT-</b> <b>OCT+</b> The next and previous 16 steps; the octave in KEYS; NO and YES,
-          BACK and OK.</li>
+        <li data-ctl="REC"><b>REC</b> Arms tracks to record: on TRACKS the selected one, on any other page all of them.
+          Hold it: FILL.</li>
+        <li data-ctl="OCT- OCT+"><b>OCT-</b> <b>OCT+</b> The step bank (16 of up to 64); the octave in KEYS; NO and YES,
+          BACK and OK. OCT- in a knob's popup undoes the turn.</li>
       </ul>
       <h3>Keys</h3>
       <ul>
-        <li data-ctl="white">The 16 white keys: the steps, 1 to 16. On HOME, F3 to D4 play tracks 1 to 6; with GLO held
-          white keys 1 to 4 queue patterns A to D.</li>
-        <li data-ctl="black">The 11 black keys: with FX held, live effects on the whole mix. In KEYS, the sharps. Black
-          keys 1 to 6 are tracks 1 to 6: SEL selects, SEQ mutes, ARP solos.</li>
+        <li data-ctl="white">The 16 white keys: the steps with SEL unlit, the notes with SEL lit. With GLO held, white
+          keys 1 to 4 queue patterns A to D.</li>
+        <li data-ctl="black">The 11 black keys: with FX held, live effects on the whole mix. Black keys 1 to 6 are
+          tracks 1 to 6: SEL selects, SEQ mutes, ARP solos; with GLO held, 1 to 8 are variations.</li>
       </ul>
     </div>
   </div>
@@ -148,106 +151,69 @@
   <ol class="guides">
     <li class="guide" id="m-around">
       <h3>Find your way</h3>
-      <p>Each section has its button: press it again, or turn SELECT, for its next page. ALGORITHM picks the track
-        (T1 to T6 in the top bar), and the four knobs edit the four columns under it. HOME takes you back: TRACKS is
-        the mixer, HOME the scope and the track's main knobs.</p>
+      <p>Each section has its button: press it again, or turn SELECT, for its next page. ALGORITHM picks the track (T1 to T6 in the top bar) and the four knobs edit the four rows. HOME takes you back: HOME shows the track, TRACKS is the mixer.</p>
       <p class="where"><b>SELECT</b> pages, <b>ALGORITHM</b> the track, <b>HOME</b> back; hold <b>HOME</b> for the menu.</p>
     </li>
     <li class="guide" id="m-beat">
       <h3>Make a beat</h3>
-      <p>SEQ puts the track's steps on the white keys: tap one to turn it on or off, then PLAY. Hold a step and turn a
-        knob for its chance, ratchet, accent or timing (NUDGE: early or late, up to half a step). OCT+ and OCT- go to the next 16 steps, up to 64. PATTERN, the next
-        page, sets the track's length, division and swing.</p>
-      <p class="where"><b>SEQ</b>, tap the white keys, <b>PLAY</b>. Hold a step: <b>KNOB1</b> PROB, <b>KNOB2</b> RATCH,
-        <b>KNOB3</b> ACCENT, <b>KNOB4</b> NUDGE.</p>
+      <p>Tap SEL so it is unlit: the white keys are the selected track's steps. Tap one to turn it on or off, then PLAY. Hold a step and turn a knob on PATTERN or TRACKS: chance (with A/B conditions and FILL), ratchet, accent, timing (NUDGE). OCT- and OCT+ go to the next 16 steps, up to 64. SEQ opens PATTERN: the track's length, division and swing, and MLEN, the master length.</p>
+      <p class="where"><b>SEL</b> unlit, tap the white keys, <b>PLAY</b>. Hold a step: <b>KNOB1</b> PROB, <b>KNOB2</b> RATCH, <b>KNOB3</b> ACC, <b>KNOB4</b> NUDGE.</p>
     </li>
     <li class="guide" id="m-copy">
-      <h3>Copy and paste steps</h3>
-      <p>Hold SEQ: the TOOLS screen, for the selected track (it opens after a moment, or at once with a step; a black
-        key pressed first mutes instead). The white keys are the 16 steps shown, OCT- and OCT+ the
-        others; the black keys copy and paste. Hold F#3 and tap a step to copy it, hold G#3 and tap steps to paste it;
-        A#3 copies the 16 steps, C#4 pastes them over others, D#4 adds their hits, F#4 fills the whole pattern. G#4
-        picks a stretch with KNOB1 and KNOB2 (G#4 again copies it) and A#4 then a step pastes it there. C#5 doubles
-        every track's pattern. Steps keep their accent, chance, ratchet, note and locks.</p>
-      <p class="where">Hold <b>SEQ</b>: the black keys; <b>OCT-</b> <b>OCT+</b> the steps; <b>KNOB1</b> <b>KNOB2</b> a
-        stretch.</p>
+      <h3>Copy and paste</h3>
+      <p>Hold steps and press REC: they are copied, with their locks. Hold a step and press PLAY: the copy is pasted from there; hold several and PLAY fills them. SAVE with REC or PLAY copies and pastes the whole track, GLO with REC or PLAY the whole pattern. Hold REC and SEL for 5 s to clear the track.</p>
+      <p class="where">Steps + <b>REC</b> copy, step + <b>PLAY</b> paste; <b>SAVE</b> / <b>GLO</b> + <b>REC</b> / <b>PLAY</b> for a track / a pattern.</p>
     </li>
     <li class="guide" id="m-sound">
       <h3>Shape a sound</h3>
-      <p>EDIT opens the track's sound. KNOB1 picks the model, one of 45; PITCH, DECAY, TONE and a knob of the model's own
-        follow, then its other knobs, the level, pan, note, choke group and PRIO on the next pages. PRESETS tries the
-        factory presets on the track (the sound only); hold EDIT for the list, to load one or save yours to the USER bank
-        (yours keep the track's FX too).</p>
+      <p>EDIT opens the track's sound. KNOB1 picks the model, one of 46; the next pages hold its knobs, the level, pan, note and choke group. ENV is the envelope, ARP the roll and the arpeggio. PRESETS tries the factory presets on the track; hold EDIT for the list, to load one or save yours to the USER bank.</p>
       <p class="where"><b>EDIT</b>, <b>KNOB1</b> the model; <b>PRESETS</b> the next preset; hold <b>EDIT</b> for the list.</p>
     </li>
     <li class="guide" id="m-live">
       <h3>Play and record live</h3>
-      <p>SEL turns the keys into a keyboard for the track (KEYS), OCT- and OCT+ its octave. REC arms the track on
-        TRACKS; on any other page it is REC ALL, each white track key playing and recording its own track, to
-        finger-drum a kit. REC never starts the transport: PLAY does. An armed track records knob turns too, as
-        MOTION. On the STEP page, stopped and in KEYS, REC starts step record, a note at a time.</p>
-      <p class="where"><b>SEL</b> KEYS, <b>REC</b> to arm, <b>PLAY</b> to go.</p>
+      <p>With SEL lit the 27 keys play the selected track chromatically, OCT- and OCT+ its octave. ARP 2 arpeggiates the keys you hold. REC arms the track on TRACKS; on any other page it is REC ALL. REC never starts the transport: PLAY does. An armed track records knob turns too, as MOTION.</p>
+      <p class="where"><b>SEL</b> lit, <b>REC</b> to arm, <b>PLAY</b> to go.</p>
     </li>
     <li class="guide" id="m-mute">
       <h3>Mute, solo and select tracks</h3>
-      <p>Black keys 1 to 6 (F#3 to F#4) are tracks 1 to 6. Hold SEQ and press them: mute and unmute (lit while heard;
-        GLOBAL's MUTE setting makes a mute land at once or on the next bar, blinking until the downbeat). Hold ARP:
-        solo (the top F# switches solo between toggle and momentary, held). Hold SEL: select the track.</p>
+      <p>Black keys 1 to 6 (F#3 to F#4) are tracks 1 to 6. Hold SEQ and press them: mute and unmute, at once or on the next bar (MUTE MODE in the menu). Hold ARP: solo, toggled or momentary (ARP and F#5 switch). Hold SEL: select the track.</p>
       <p class="where">Hold <b>SEQ</b> (mute), <b>ARP</b> (solo) or <b>SEL</b> (select), press the black keys.</p>
     </li>
     <li class="guide" id="m-perform">
       <h3>Perform</h3>
-      <p>Hold FX: the black keys play effects on the whole mix while held: repeat 1/8, 1/16 and 1/32, reverse, tape
-        stop, filter sweeps, freeze, an octave up or down. The white keys F3 to D4 are REPEAT STEP for tracks 1 to 6:
-        while held, the track plays the step it was on again and again on the beat grid, its own steps paused, and
-        carries on in time when let go (stopped: at once, at the tempo). D5, E5, F5 and G5 pick its rate: 1/4, 1/8,
-        1/16 (at first) or 1/32. The knobs become FILTER, CRUSH, THROW and DEPTH, which stay on when you let go, an FX
-        in the top bar, until turned back to 0.</p>
-      <p class="where">Hold <b>FX</b>: the black keys, the white keys (D5 to G5 the rate), <b>KNOB1</b> to
-        <b>KNOB4</b>.</p>
+      <p>Hold FX: the black keys play effects on the whole mix while held: repeat 1/8, 1/16 and 1/32, reverse, tape stop, filter sweeps, freeze, an octave up or down. The white keys F3 to D4 are REPEAT STEP for tracks 1 to 6, D5 to G5 its rate. The knobs are FILTER, CRUSH, THROW and DEPTH; they stay on when you let go, and are saved with the project.</p>
+      <p>FX and SELECT set the last-turned of them back to 0, FX and PRESETS all four. FX and OCT+ takes a snapshot of every track's sound, FX and OCT- goes back to it, like TEMP SAVE and RELOAD on a Model:Cycles.</p>
+      <p class="where">Hold <b>FX</b>: the keys, <b>KNOB1</b> to <b>KNOB4</b>; + <b>SELECT</b> / <b>PRESETS</b> reset, + <b>OCT+</b> / <b>OCT-</b> snapshot.</p>
     </li>
     <li class="guide" id="m-locks">
       <h3>Lock a step</h3>
-      <p>Tap ENV (lit, a padlock in the top bar): the white keys are the track's steps on every page. Hold a step and
-        turn a knob, on HOME, EDIT, FX or LFO: that step plays its own value, and the next one the knob's again. Hold the
-        step and tap OCT- to clear its locks on that page; hold OCT- for 0.6 s to clear all of them.</p>
-      <p class="where"><b>ENV</b>, hold a step, turn a knob; <b>OCT-</b> clears.</p>
+      <p>Tap SEL so it is unlit: the white keys are the track's steps on every page. Hold a step and turn a knob, on EDIT, ENV, FX, LFO or ARP: that step plays its own value (LOCK STEP n), the next one the knob's again. Turn MODEL with a step held: a machine lock, another model on that step. Hold the step and tap OCT- to clear its locks on that page; hold OCT- for 0.6 s to clear all of them.</p>
+      <p class="where"><b>SEL</b> unlit, hold a step, turn a knob; <b>OCT-</b> clears.</p>
+    </li>
+    <li class="guide" id="m-patterns">
+      <h3>Patterns, variations, chains</h3>
+      <p>Four patterns, A to D, each with 8 variations. Hold GLO and press white keys 1 to 4 for a pattern, black keys 1 to 8 for a variation: it comes in at the end of the pattern (or of MLEN); press it again to switch on the next step. Two or more white keys in a row make a chain, up to 16 links. Hold SAVE for the map of what exists, plays and waits.</p>
+      <p class="where">Hold <b>GLO</b>: white keys a pattern, black keys a variation, several whites a chain.</p>
     </li>
     <li class="guide" id="m-save">
       <h3>Save and load</h3>
-      <p>SAVE opens PROJECT: four slots, A to D, in the FM&#8209;1's flash, each with a name. The last project saved loads at
-        power-on; with SEQ held at power-on nothing loads. TOOLS clears a track's steps or its sound, or starts everything over.</p>
-      <p class="where"><b>SAVE</b>; <b>SELECT</b> to TOOLS.</p>
+      <p>SAVE opens PROJECT: four slots, A to D, in the FM&#8209;1's flash, each with a name; the FX knobs are saved too. The last project saved loads at power-on; with SEQ held at power-on nothing loads. TOOLS clears a track's steps or its sound, or starts everything over; COPY copies a pattern to another letter. LOAD, SAVE, PASTE and TOOLS take two knob clicks.</p>
+      <p class="where"><b>SAVE</b>; <b>SELECT</b> to TOOLS and COPY.</p>
     </li>
     <li class="guide" id="m-midi">
       <h3>MIDI, USB audio and LEARN</h3>
-      <p>MIDI comes in over USB and the TRS jack: notes on the drum channel (CH, 10 at first) play the tracks whose
-        NOTE matches (ROUT NOTE; SEL plays the selected track and TRACK channels 1 to 6 the six tracks, pitched), and
-        CLK follows a clock from either. SYNC sends a MIDI clock out over USB for a DAW or AUM to follow, and THRU passes
-        the TRS jack's notes on to USB. MIDI LEARN ties up to 32 controls of a controller to knobs,
-        PLAY, REC or PERFORM: on SAVE's COPY page turn KNOB4 (LEARN) on, turn a knob (or press PLAY), then move the
-        controller's knob.</p>
-      <p>Over USB the FM&#8209;1 is also an audio interface, Hortator, that records the stereo master into a
-        computer.</p>
-      <p class="where">Tap <b>GLO</b> for CH and CLK. <b>SAVE</b> COPY, <b>KNOB4</b> to learn, <b>OCT+</b> when done.</p>
+      <p>MIDI comes in over USB and the TRS jack: notes on the drum channel play the tracks whose NOTE matches, and the clock follows either (CLOCK in the menu). GLO's MIDI OUT page sends what the sequencer plays, per track channel, or turns the keys into a MIDI keyboard (KBD). MIDI LEARN ties a controller's knobs to the FM&#8209;1's: on SAVE's COPY page turn KNOB4 to LEARN ON, turn a knob, then move the controller's.</p>
+      <p>Over USB the FM&#8209;1 is also an audio interface, that records the stereo master into a computer.</p>
+      <p class="where"><b>GLO</b> for MIDI OUT; hold <b>HOME</b> for CLOCK and CHANNEL; <b>SAVE</b> COPY, <b>KNOB4</b> to learn, <b>OCT+</b> when done.</p>
     </li>
     <li class="guide" id="m-ble">
       <h3>Bluetooth</h3>
-      <p>The Bluetooth version adds a BLUETOOTH page to the menu. ROLE HOST: the FM&#8209;1 connects a BLE&#8209;MIDI
-        controller, the M&#8209;VAVE SMC&#8209;Mixer or another FM&#8209;1 itself; set BLUETOOTH ON, + ADD A DEVICE, pick
-        it. ROLE DEVICE: the FM&#8209;1 is <b>Felucca FM&#8209;1</b>, a Bluetooth MIDI port for a Mac (Audio MIDI Setup,
-        Bluetooth, Connect), an iPad app or another FM&#8209;1. Notes, MIDI LEARN, CLK BLE and SYNC BLE work as over
-        USB. FM&#8209;Link keeps two FM&#8209;1s in time: the leader on CLK INT (or following a DAW's clock), the
-        follower on CLK LINK; PLAY on the leader starts both.</p>
-      <p>Known issue: a saved device that is not connected can
-        make the sound stutter now and then; FORGET the ones you don't use (KNOB 1 left on its line, OCT+).</p>
-      <p class="where">Hold <b>HOME</b>, <b>SELECT</b> to BLUETOOTH, <b>OCT+</b>. Step by step: the <a href="https://github.com/DeadActive/hortator#connecting-step-by-step" target="_blank" rel="noopener">README</a>.</p>
+      <p>The Bluetooth version adds a BLUETOOTH page to the menu. ROLE HOST: the FM&#8209;1 connects a BLE&#8209;MIDI controller, the M&#8209;VAVE SMC&#8209;Mixer or another FM&#8209;1 itself. ROLE DEVICE: the FM&#8209;1 is <b>Felucca FM&#8209;1</b>, a Bluetooth MIDI port for a computer, an iPad app or another FM&#8209;1. Notes, MIDI LEARN and the clock work as over USB.</p>
+      <p class="where">Hold <b>HOME</b>, <b>SELECT</b> to BLUETOOTH, <b>OCT+</b>. Step by step: the <a href="https://github.com/StripedBear/freitakt#readme" target="_blank" rel="noopener">README</a>.</p>
     </li>
     <li class="guide" id="m-settings">
       <h3>Make it yours</h3>
-      <p>Hold HOME for the menu. COLOR picks one of six screen themes, ACCEL speeds a knob up as it turns faster,
-        BACKLIGHT lets the unlit keys glow to find them in the dark, SPEAKER EQ adds bass to the small speaker. METRO,
-        on GLOBAL's last page, clicks every quarter note. The Bluetooth version adds BLUETOOTH to the menu.</p>
+      <p>Hold HOME for the menu. COLOR picks one of six screen themes, ACCEL speeds a knob up as it turns faster, BACKLIGHT lets the unlit keys glow to find them in the dark, SPEAKER EQ adds bass to the small speaker. METRO, on GLOBAL's pages, clicks every quarter note.</p>
       <p class="where">Hold <b>HOME</b>, <b>SELECT</b> to a row, <b>OCT+</b> OK, <b>OCT-</b> back.</p>
     </li>
   </ol>
@@ -260,9 +226,9 @@
   </header>
   <article class="chapter" id="f-voices" aria-labelledby="f-voices-title">
     <div class="ch-text">
-      <h3 id="f-voices-title">45 engines in three banks</h3>
-      <p>MD has 21, measured from the Machinedrum: 13 TRX and 8 EFM. MODERN has 10, among them
-        ACID, a 303-style bass. CLASSIC has 14, the 808 and 909 family. 151 factory presets and 96 user slots.</p>
+      <h3 id="f-voices-title">46 engines in three banks</h3>
+      <p>MD has 21, measured from the Machinedrum: 13 TRX and 8 EFM. MODERN has 11, among them
+        ACID, a 303-style bass, and CHORD, a polyphonic one. CLASSIC has 14, the 808 and 909 family. 156 factory presets and 96 user slots.</p>
       <p class="where"><b>EDIT</b>, then <b>KNOB1</b> picks the model; on the HOME screen (<b>HOME</b>) four knobs shape it.</p>
       <figure class="device-screen">
         <canvas width="240" height="240" role="img" aria-label="The FM-1's screen"></canvas>
@@ -276,7 +242,7 @@
       <h3 id="f-comp-title">A compressor that pumps</h3>
       <p>The Streams compressor, keyed by the kick (here BDTRX), ducks the rest: ACID's bass line and the
         hats pump. Amber is the gain reduction. GHOST keeps the pump with the kick muted.</p>
-      <p class="where"><b>HOME</b> to the HOME screen, <b>SELECT</b> to COMP; a white key ducks a track.</p>
+      <p class="where"><b>FX</b> to its COMP pages; a white key ducks a track.</p>
       <figure class="device-screen">
         <canvas width="240" height="240" role="img" aria-label="The FM-1's screen"></canvas>
         <figcaption>The FM-1’s own screen.</figcaption>
@@ -286,10 +252,10 @@
   </article>
   <article class="chapter" id="f-lfo" aria-labelledby="f-lfo-title">
     <div class="ch-text">
-      <h3 id="f-lfo-title">Two LFOs on every track</h3>
-      <p>Ten waves with a morph, synced to the tempo, each on its own destination. Here they move a
-        hi-hat's MTAL and decay.</p>
-      <p class="where"><b>LFO</b>: LFO 1 on <b>KNOB1</b>-<b>KNOB2</b>, LFO 2 on <b>KNOB3</b>-<b>KNOB4</b>; DEST is the last page.</p>
+      <h3 id="f-lfo-title">An LFO on every track</h3>
+      <p>Waves with a morph, synced to the tempo, on up to four destinations: a machine knob, the level,
+        the filter, the sends, the insert. Here it moves a hi-hat.</p>
+      <p class="where"><b>LFO</b> for its pages; DEST is the last one.</p>
       <figure class="device-screen">
         <canvas width="240" height="240" role="img" aria-label="The FM-1's screen"></canvas>
         <figcaption>The FM-1’s own screen.</figcaption>
@@ -302,13 +268,13 @@
       <h3 id="f-seq-title">Steps that roll dice</h3>
       <p>A step can play by chance, ratchet, or wait for a fill bar. Mutes can wait for the next bar, and
         knob moves record into the pattern. Parameter locks give one step its own value for a knob, on any sound
-        page: the next step plays the knob again. Each slot has 8 variations; queue the next slot or variation and it
-        comes in at the pattern's end. Steps set to FILL play only while you hold a fill. COPY and PASTE a whole slot.</p>
-      <p class="where"><b>SEQ</b>: hold a step, <b>KNOB1</b> chance, <b>KNOB2</b> ratchet. Hold <b>SEQ</b> + black keys for mutes; <b>REC</b> records knob moves.
-        <b>ENV</b>: the keys are the steps on every page; hold one and turn a knob to lock it, <b>OCT-</b> clears.
-        Hold <b>GLO</b>: white keys 1–4 queue a slot (two or more a chain), the top C# / D# queue variation 1 / 2;
-        hold <b>SAVE</b>: white keys 1–4 a slot, the black keys a variation. Hold <b>REC</b> off SEQ: FILL. SAVE's third page:
-        COPY / PASTE.</p>
+        page: the next step plays the knob again. Each of the four patterns has 8 variations; queue the next pattern or variation and it
+        comes in at the pattern's end, or chain them. Steps set to FILL play only while you hold REC.
+        Hold steps and REC to COPY them, a step and PLAY to PASTE.</p>
+      <p class="where"><b>SEL</b> unlit: hold a step, <b>KNOB1</b> chance, <b>KNOB2</b> ratchet; on a sound page a knob locks it,
+        <b>OCT-</b> clears. Hold <b>SEQ</b> + black keys for mutes; <b>REC</b> records knob moves.
+        Hold <b>GLO</b>: white keys 1–4 queue a pattern (two or more a chain), black keys 1–8 a variation.
+        Hold <b>REC</b>: FILL.</p>
       <figure class="device-screen">
         <canvas width="240" height="240" role="img" aria-label="The FM-1's screen"></canvas>
         <figcaption>The FM-1’s own screen.</figcaption>
@@ -321,7 +287,7 @@
       <h3 id="f-fx-title">Effects, per track and live</h3>
       <p>Each track has a filter, distortion and an insert effect, then delay, reverb and chorus. Hold FX
         and the black keys repeat, reverse, filter, stop or freeze the mix.</p>
-      <p class="where"><b>FX</b> for the pages; hold <b>FX</b> and play the black keys.</p>
+      <p class="where"><b>FX</b> for the pages; hold <b>FX</b> and play the black keys, turn the knobs.</p>
       <figure class="device-screen">
         <canvas width="240" height="240" role="img" aria-label="The FM-1's screen"></canvas>
         <figcaption>The FM-1’s own screen.</figcaption>
@@ -362,12 +328,12 @@
   <ol class="install-steps">
     <li><h3>Open the installer in Chrome or Edge</h3><p>On a computer: only they allow USB MIDI.</p></li>
     <li><h3>Plug in the FM-1</h3><p>A USB data cable, straight into the computer.</p></li>
-    <li><h3>Press Install and wait</h3><p>Keep the cable in until Done. The FM-1 restarts with Hortator.</p></li>
+    <li><h3>Press Install and wait</h3><p>Keep the cable in until Done. The FM-1 restarts with FREITAKT.</p></li>
   </ol>
 
   <div class="install-grid">
     <div class="whats-new">
-      <p class="fw-version" id="fw-version">Hortator</p>
+      <p class="fw-version" id="fw-version">FREITAKT</p>
       <h3>What's new</h3>
       <ul id="whats-new"></ul>
     </div>
@@ -394,8 +360,8 @@
 <div class="foot-band" id="foot-band" aria-hidden="true"></div>
 <footer class="foot">
   <div class="foot-brand">
-    <p class="silk foot-mark">HORTATOR</p>
-    <p>The hortator kept a galley's rowers in time. This one keeps six tracks.</p>
+    <p class="silk foot-mark">FREITAKT</p>
+    <p>Free takt: six tracks, kept in time.</p>
   </div>
   <nav class="foot-nav" aria-label="On this page">
     <a href="#play">Play it in the browser</a>
@@ -406,7 +372,7 @@
     <a href="source.tar.gz">Source code (GPL-3.0)</a>
   </nav>
   <div class="foot-credits">
-    <p>By DEADACTIVE, built on Felucca by Leo Kuroshita (@kurogedelic),
+    <p>By StripedBear (<a href="https://github.com/StripedBear/freitakt" target="_blank" rel="noopener">GitHub</a>), a fork of <a href="https://github.com/DeadActive/hortator" target="_blank" rel="noopener">Hortator</a> by DEADACTIVE, built on Felucca by Leo Kuroshita (@kurogedelic),
       <a href="https://hugelton.com" target="_blank" rel="noopener">Hügelton Instruments</a>. GPL-3.0, no warranty.
       Saves stay in this browser.</p>
     <p>Drum algorithms (Plaits, stmlib) and the compressor (Streams): Emilie Gillet,
@@ -417,7 +383,7 @@
       Icons: Fukiai (Hügelton Instruments). Pixel font: DEADACTIVE.</p>
     <p>MD voices measured from Joe Landers' Machinedrum emulator, a fork of
       <a href="https://github.com/dsp56300/gearmulator" target="_blank" rel="noopener">Gearmulator</a> by The Usual
-      Suspects; measurements only, no code or data. Machinedrum is a trademark of Elektron; Hortator is not
+      Suspects; measurements only, no code or data. Machinedrum and Model:Cycles are trademarks of Elektron; FREITAKT is not
       affiliated. M-VAVE and FM-1 are trademarks of their owners; not affiliated with M-VAVE.</p>
   </div>
 </footer>
