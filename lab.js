@@ -4,7 +4,7 @@
 // (tests/sim_lab.c in fm1sim.wasm) driven directly for the feature pieces. One class, two uses: the analyser in the
 // page (silent: a voice's waveform, the sequencer's dice) and the player in an AudioWorklet
 // (worklet.js 'fm1lab': the same calls, heard live). Ids come from lab_ids.json, made from the firmware's enums.
-import { Fm1Sim } from './engine.js?v=a73892b370';
+import { Fm1Sim } from './engine.js?v=ec82e1953d';
 
 // sim_lab.c lab_probe_t: its offsets and the track count come with the ids (sim_ids.c), as the firmware's NTRK
 
@@ -115,7 +115,7 @@ export class LabPlayer {
   static async start(wasm, ids) {
     const ctx = new AudioContext({ sampleRate: 44100, latencyHint: 'interactive' });
     const resumed = ctx.resume();                     // inside the click: the browser allows sound from here
-    await ctx.audioWorklet.addModule('worklet.js?v=a73892b370');
+    await ctx.audioWorklet.addModule('worklet.js?v=ec82e1953d');
     const node = new AudioWorkletNode(ctx, 'fm1lab', {
       numberOfInputs: 0, outputChannelCount: [2], processorOptions: { wasm: wasm.slice(0), ids },
     });
