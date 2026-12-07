@@ -1,0 +1,7 @@
+[
+  {"name": "voices", "from": 0, "to": 150},
+  {"name": "comp", "from": 150, "to": 273},
+  {"name": "lfo", "from": 273, "to": 423},
+  {"name": "seq", "from": 423, "to": 543},
+  {"name": "fx", "from": 543, "to": 702}
+]
