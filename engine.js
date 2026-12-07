@@ -26,7 +26,13 @@ export class Fm1Sim {
   view(Type, ptr, n) { return new Type(this.x.memory.buffer, ptr, n); }   // fresh: memory may be replaced
 
   // sectors: Map(offset -> Uint8Array(4096)) from storage, or null / empty for a first visit (the demos)
-  boot(sectors) {
+  // splash: the device's boot splash first (the page's power switch; tests leave it out)
+  boot(sectors, splash = false) {
+    const fresh = this.#init(sectors);
+    if (splash) this.x.sim_splash();
+    return fresh;
+  }
+  #init(sectors) {
     if (!sectors || sectors.size === 0) {
       this.x.sim_init(1);
       return true;
