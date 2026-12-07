@@ -576,7 +576,7 @@ canvas.lcd { image-rendering: pixelated; image-rendering: crisp-edges; border-ra
 }
 .btn.down { transform: translateY(2px); box-shadow: 0 0 0 #1c1c1c, 0 1px 2px rgba(0, 0, 0, 0.5); }
 .btn.lit { color: var(--led); text-shadow: 0 0 6px rgba(255, 255, 255, 0.9), 0 0 14px rgba(255, 255, 255, 0.45); }
-.btn.latched { outline: 2px dashed var(--silk); outline-offset: 3px; }
+.btn.latched, .key.latched { outline: 2px dashed var(--silk); outline-offset: 3px; }
 .btn small { display: block; font-size: 10px; }
 .btn .two { text-align: center; line-height: 1.15; }
 
@@ -603,7 +603,7 @@ canvas.lcd { image-rendering: pixelated; image-rendering: crisp-edges; border-ra
 
 /* ---- power: page UI only, nothing on the device. The switch sits above it, a leader line down to the top edge where
    the FM-1 has its switch. Until the first flip its knob nudges toward on. */
-.device.powered-off canvas.lcd { opacity: .12; transition: opacity .3s; }
+.device.powered-off canvas.lcd { opacity: 0; transition: opacity .3s; }   /* off: the black glass */
 .device.powered-off .lit { color: inherit; text-shadow: none; }
 .device.powered-off .key.lit .stripe { background: #707070; box-shadow: none; }
 .power-ui { position: absolute; left: 0; top: 0; z-index: 7; opacity: var(--arrived, 0); pointer-events: var(--arrived-events, none);

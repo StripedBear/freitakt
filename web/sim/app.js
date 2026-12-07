@@ -6,7 +6,6 @@
 import { BTN, ENC, KEYS, HeldSet, keyEvent, keyHint, contextMenuLatches } from './controls.js';
 import { FlashStore, openFlashDb } from './store.js';
 import { needsResume, playbackSession } from './audio.js';
-import { parseReel } from './reel.js';
 import { initFeatures } from './features.js';
 import { initManual } from './manual.js';
 import { buildMini } from './mini.js';
@@ -144,8 +143,7 @@ function geometry(morph, force) {                  // place every part for this 
 // ---- input -> worklet
 let node = null;
 const held = new HeldSet();
-const pending = [];
-function send(m) { if (node) node.port.postMessage(m); else pending.push(m); }
+function send(m) { if (node) node.port.postMessage(m); }   // switched off: nothing reaches the firmware (nor skips its splash)
 function ctlMsg(ctl, down) {
   const [kind, id] = ctl.split(':');
   return { t: kind, id: Number(id), down };
@@ -172,6 +170,7 @@ function toggleLatch(ctl) {
 function bindControls() {
   let lastPointerType;
   device.addEventListener('contextmenu', e => {          // right-click a button: hold it (combinations)
+    if (e.ctrlKey) { e.preventDefault(); return; }     // a Mac's Ctrl+click: the pointerdown latched it
     const el = e.target.closest('[data-ctl]');
     e.preventDefault();
     if (el && el.classList.contains('btn') && contextMenuLatches(lastPointerType)) toggleLatch(el.dataset.ctl);
@@ -184,6 +183,7 @@ function bindControls() {
     e.preventDefault();
     el.setPointerCapture(e.pointerId);
     if (held.holds(ctl, 'latch')) { release(ctl, 'latch'); return; }   // a tap lets a held button go
+    if (e.ctrlKey || e.metaKey) { toggleLatch(ctl); return; }         // Ctrl+click (Cmd on a Mac): hold it
     press(ctl, src);
     if (el.classList.contains('btn') && e.pointerType !== 'mouse') {
       const timer = setTimeout(() => { if (held.holds(ctl, src)) toggleLatch(ctl); }, 600);
@@ -233,7 +233,7 @@ function turn(id, steps) {
   spin(id, steps);
   send({ t: 'enc', id: Number(id), steps });
 }
-function spin(id, steps) {                         // the cap only (the reel turns knobs too)
+function spin(id, steps) {                         // the cap only
   angle[id] = (angle[id] ?? 0) + steps * 15;
   els.enc[id].style.setProperty('--turn', `${angle[id]}deg`);
 }
@@ -278,7 +278,6 @@ function rgb565(fb, out) {                         // the LCD's RGB565 -> canvas
   }
 }
 function paint(now) {
-  reelTick(now);
   if (frame) {
     const { fb, leds, keyLeds } = frame;
     frame = null;
@@ -306,7 +305,7 @@ const wasmBytes = fetch('fm1sim.wasm').then(r => {
 function setSwitch(on) {
   els.power.setAttribute('aria-checked', String(on));
   els.power.classList.toggle('on', on);
-  device.classList.toggle('powered-off', !on && !!node);
+  device.classList.toggle('powered-off', !on);     // dark: the screen and LEDs off
 }
 async function powerSwitch() {                     // the first flip starts the firmware; later ones pause / resume
   if (!node) return powerOn();
@@ -338,7 +337,6 @@ async function powerOn() {
     node.connect(ctx.destination);
     await resumed;
     send({ t: 'master', value: masterValue });
-    for (const m of pending.splice(0)) node.port.postMessage(m);
     if (ctx.sampleRate !== 44100) note.textContent = `Audio runs at ${ctx.sampleRate} Hz here, not 44100 Hz: pitch and tempo are off.`;
     ctx.addEventListener('statechange', () => {
       if (needsResume(ctx.state) && !document.hidden && !poweredOff) note.textContent = 'Sound stopped. Tap the panel to start it again.';
@@ -390,27 +388,6 @@ function bindPage() {
   els.power.disabled = false;
   els.power.classList.add('ready');                 // nudges toward on until the first flip
   document.getElementById('power-note').textContent = 'Turn on the power switch above the FM-1 to start the sound.';
-}
-
-// ---- the reel: recorded pages (tests/sim_record.c) on the screen, LEDs and knobs until the firmware is switched on
-let reel = null, reelPos = -1, reelT0 = 0;
-const reelFb = new Uint16Array(240 * 240);
-if (window.DecompressionStream)
-  fetch('reel.bin.gz')
-    .then(r => r.ok ? new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : Promise.reject())
-    .then(b => { reel = parseReel(b); reelT0 = performance.now(); })
-    .catch(() => { /* no reel: the screen stays dark until Switch on */ });
-function reelTick(now) {
-  if (!reel || node) return;
-  const target = Math.floor((now - reelT0) / 1000 * reel.fps) % reel.frames;
-  if (target === reelPos) return;
-  if (target < reelPos) reelPos = -1;               // looped: frame 0 is a whole screen
-  let f;
-  while (reelPos < target) {
-    f = reel.apply(++reelPos, reelFb);
-    for (let k = 0; k < 7; k++) if (f.enc[k]) spin(String(k), f.enc[k]);
-  }
-  frame = { fb: reelFb, leds: f.leds, keyLeds: f.keyLeds };
 }
 
 // ---- the hero: the scroll through #hero moves p 0 .. 1 (layout.js heroPose: far back, tilted and blurred ..
@@ -499,7 +476,7 @@ build();
 relayout();
 buildMini(document.getElementById('install-mini'));
 initManual();
-device.classList.add('waiting');
+device.classList.add('waiting', 'powered-off');   // off until the switch: a dark screen
 heroFrame();
 window.addEventListener('scroll', queueHero, { passive: true });
 window.addEventListener('resize', queueHero);

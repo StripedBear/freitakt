@@ -66,6 +66,12 @@ void sim_init(int fresh)                                 /* main.c's boot order 
     sim_next_frame = sim_samples + SIM_FRAME_SAMPLES;
 }
 
+void sim_splash(void)                                    /* the page's power-on: the device's start screen and boot
+                                                           * splash (main.c draw_boot_title), KEYS on; tests skip it */
+{
+    draw_boot_title();
+}
+
 uint32_t sim_render(uint32_t frames)                     /* interleaved float stereo into sim_audio(); UI frames run */
 {
     uint32_t i, ui_frames = 0;

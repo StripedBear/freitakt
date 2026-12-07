@@ -12,7 +12,7 @@ class Fm1Processor extends AudioWorkletProcessor {
     this.queue = [];
     const { wasm, sectors } = options.processorOptions;
     Fm1Sim.create(wasm).then(sim => {
-      const fresh = sim.boot(new Map(sectors));
+      const fresh = sim.boot(new Map(sectors), true);
       this.sim = sim;
       this.port.postMessage({ t: 'ready', fresh });
     }, err => this.port.postMessage({ t: 'error', message: String(err) }));
