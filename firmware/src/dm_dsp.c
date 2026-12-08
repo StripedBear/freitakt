@@ -33,6 +33,8 @@ static uint32_t inc_tune(uint32_t inc, int32_t semis)
 
 /* TUNE as the models read it: the knob plus the playing step's note offset (a drum: +-24 semitones) */
 static inline int32_t dm_tune(const struct track *t) { return t->p[P_E0] + clamp(t->nt, -24, 24); }
+/* .. in 1/16 semitone with SLIDE's glide (t->gl16): a model that sounds on (CHORD) follows it while it plays */
+static inline int32_t dm_tune16(const struct track *t) { return dm_tune(t) * 16 + t->gl16; }
 
 /* Simper SVF as tsvf (dsp.c), with the band-pass and high-pass outputs */
 static void dsvf_coef(dsvf_t *c, int32_t cut, int32_t reso)       /* cut 0..127 << 8, reso 0..127 */

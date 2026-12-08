@@ -39,6 +39,7 @@ static struct {
                                       * between keep the locks: the glide spans them all) */
     uint8_t id[PSL_MAX];
     int16_t a[PSL_MAX], b[PSL_MAX];  /* from (the lock), to */
+    int8_t dn;                       /* the note's way: the next ON step's NOTE - this one's (0: no note glide) */
 } psl[NTRK];
 static int psl_fmt(uint32_t f)       /* 1: a knob of this format glides */
 {
@@ -130,6 +131,8 @@ static void motion_begin(void)                    /* seq_start: the base of ever
 {
     uint32_t k;
     memset(psl, 0, sizeof psl);                    /* (SLIDE: none) */
+    for (k = 0; k < NTRK; k++)
+        trk[k].gl16 = 0;
     for (k = 0; k < NTRK; k++) {
         lock_release(k);                           /* (a restart while playing) */
         motion_restore(k);
@@ -140,6 +143,8 @@ static void motion_end(void)                      /* seq_stop: the patch back */
 {
     uint32_t k;
     memset(psl, 0, sizeof psl);                    /* (SLIDE: none) */
+    for (k = 0; k < NTRK; k++)
+        trk[k].gl16 = 0;
     for (k = 0; k < NTRK; k++) {
         lock_release(k);
         motion_restore(k);
@@ -166,19 +171,23 @@ static uint32_t psl_next(const track_t *t, uint32_t s)   /* the ON step after s 
     }
     return s;
 }
-static void psl_add(track_t *t, uint32_t s, uint32_t id, int16_t from)   /* SLIDE: knob id glides from its lock */
+static void psl_way(track_t *t, uint32_t s, uint32_t ns)   /* SLIDE: the glide's way, s to ns */
 {
-    uint32_t k = (uint32_t)(t - trk), ns = psl_next(t, s), j = psl[k].n, len;
-    int16_t v, to;
-    to = lock_get(k, ns, id, &v) ? (int16_t)knob_in(track_desc(t, id), v) : mo.under[k][id];
-    if (ns == s || to == from)
-        return;                                     /* (nothing to glide to) */
+    uint32_t k = (uint32_t)(t - trk), len = (uint32_t)clamp(t->p[P_SLEN], 1, NSTEP);
     psl[k].to = (uint8_t)ns;
-    len = (uint32_t)clamp(t->p[P_SLEN], 1, NSTEP);
     psl[k].span = (uint8_t)((ns + len - s % len) % len);
     if (!psl[k].span)
         psl[k].span = 1;
     psl[k].el = 0;
+}
+static void psl_add(track_t *t, uint32_t s, uint32_t id, int16_t from)   /* SLIDE: knob id glides from its lock */
+{
+    uint32_t k = (uint32_t)(t - trk), ns = psl_next(t, s), j = psl[k].n;
+    int16_t v, to;
+    to = lock_get(k, ns, id, &v) ? (int16_t)knob_in(track_desc(t, id), v) : mo.under[k][id];
+    if (ns == s || to == from)
+        return;                                     /* (nothing to glide to) */
+    psl_way(t, s, ns);
     psl[k].id[j] = (uint8_t)id;
     psl[k].a[j] = from;
     psl[k].b[j] = to;
@@ -190,11 +199,21 @@ static __attribute__((noinline)) void motion_step(track_t *t, uint32_t s, uint32
     const lk_bank_t *m = &mo.b;
     int on;
     if (what & MS_REL) {
-        if (psl[k].n && s != psl[k].to && !t->step[s].on) {
+        if ((psl[k].n || psl[k].dn) && s != psl[k].to && !t->step[s].on) {
             psl[k].el++;                            /* (SLIDE: an empty step on the way: the locks hold, gliding) */
             what &= ~MS_REL;
         } else {
             psl[k].n = 0;                           /* (SLIDE: the glide ends with its locks) */
+            psl[k].dn = 0;
+            t->gl16 = 0;
+        }
+    }
+    if ((what & MS_LOCK) && t->step[s].on && t->step[s].psl && !t->step[s].tie) {   /* SLIDE: the note's glide */
+        uint32_t ns = psl_next(t, s);
+        int32_t dn = (int32_t)t->step[ns].nt - t->step[s].nt;
+        if (ns != s && dn && !t->step[ns].tie) {
+            psl_way(t, s, ns);
+            psl[k].dn = (int8_t)clamp(dn, -48, 48);
         }
     }
     moved = what & MS_REL ? (uint32_t)lock_release(k) : 0u;
@@ -248,21 +267,26 @@ static __attribute__((noinline)) void motion_slide(track_t *t, uint32_t pos, uin
 {
     uint32_t k = (uint32_t)(t - trk), j, moved = 0;
     uint32_t q;
-    int32_t f;
+    int32_t f, g16;
     if (!cur)
         return;
     q = pos >= cur ? 1024u : (uint32_t)(((uint64_t)pos << 10) / cur);   /* this step's part, Q10 */
     q = ((uint32_t)psl[k].el * 1024u + q) / (psl[k].span ? psl[k].span : 1u);   /* (the whole way: every step
                                                                                  * there as long as this) */
     f = (int32_t)(q > 1024u ? 1024u : q);           /* Q10 */
+    g16 = (int32_t)psl[k].dn * 16 * f >> 10;        /* (the note's way, 1/16 semitone) */
     for (j = 0; j < psl[k].n; j++) {
         int16_t *slot = motion_slot(t, psl[k].id[j]);
-        int16_t v = (int16_t)(psl[k].a[j] + (((int32_t)psl[k].b[j] - psl[k].a[j]) * f >> 10));
+        int32_t dv = ((int32_t)psl[k].b[j] - psl[k].a[j]) * f;
+        int16_t v = (int16_t)(psl[k].a[j] + (dv >> 10));
+        if (psl[k].id[j] == P_E0 && track_desc(t, P_E0)->fmt == F_SEMI)
+            g16 += (dv * 16 >> 10) - (dv >> 10) * 16;   /* (PITCH: its fraction, for a held model) */
         if (*slot != v) {
             *slot = v;
             moved = 1;
         }
     }
+    t->gl16 = (int16_t)g16;
     if (moved && t->lnum && song.lfo_in) {          /* (as motion_step: an LFO's copy from the new value) */
         lfo_restore_track(t);
         lfo_track(t, 0);

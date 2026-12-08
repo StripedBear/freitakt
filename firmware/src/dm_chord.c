@@ -68,11 +68,12 @@ static void chord_trigger(track_t *t, dvoice_t *v)
         n = chord_notes(p[1], p[2], o);
     }
     c->n = (uint8_t)n;
+    c->s0 = c->s1 = (int16_t)(dm_tune(t) * 16);
     c->wave = (uint8_t)clamp(p[4], 0, 2);
     for (i = 0; i < n; i++) {
         uint32_t inc = inc_tune(base, o[i]);
         int32_t d = clamp(p[7], 0, 127) * CHORD_DSPR[i] * CHORD_DET / 254;
-        c->inc[i] = (uint32_t)(((uint64_t)inc * (uint32_t)(65536 + d)) >> 16);
+        c->inc[i] = c->inc0[i] = (uint32_t)(((uint64_t)inc * (uint32_t)(65536 + d)) >> 16);
         c->ph[i] = i * 0x3C000000u;                     /* (spread: no comb at the start) */
     }
     /* TONE: a 1-pole low-pass 100 Hz .. ~18 kHz (2 ^ (7.5 TONE / 127)); 127 open. a = w / (1 + w), Q12 */
@@ -99,9 +100,15 @@ static void chord_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
     chord_t *c = &v->ms.ch;
     int32_t b[CTL], env = v->env[0], lp = v->f[0], a = c->a, g = CHORD_GAIN[c->n & 7u], st = v->x[0];
     uint32_t i, j, f = v->k[2], k = v->k[0], wave = c->wave, atk = (uint32_t)v->x[2];
-    (void)t;
+    int32_t s = dm_tune16(t);
     if (n > CTL)
         n = CTL;
+    if (s != c->s1) {                                   /* SLIDE: the tune moved while it sounds (PITCH, the note) */
+        uint32_t r = pow2_q16(clamp(s - c->s0, -768, 768));
+        c->s1 = (int16_t)s;
+        for (j = 0; j < c->n; j++)
+            c->inc[j] = (uint32_t)(((uint64_t)c->inc0[j] * r) >> 16);
+    }
     for (i = 0; i < n; i++)
         b[i] = 0;
     for (j = 0; j < c->n; j++) {                        /* (the wave fixed over the loop) */

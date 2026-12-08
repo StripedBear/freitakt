@@ -137,8 +137,9 @@ typedef struct {                        /* CYEFM (dm_efmm.c) */
     int32_t yp[4], bq, gk, s1, s2, lvl;
 } cyefm_t;
 typedef struct {                        /* CHORD (dm_chord.c): its oscillators, TONE's coefficient (Q12) */
-    uint32_t ph[4], inc[4];
+    uint32_t ph[4], inc[4], inc0[4];    /* inc0: at the hit's tune s0 (1/16 semitone); inc: at s1, the tune now (SLIDE) */
     int32_t a;
+    int16_t s0, s1;
     uint8_t n, wave;
 } chord_t;
 /* SAMPLE's LOOP (dm_sample.c smp_edge): the loop [ls, le), its start state; FWD's crossfade (the tail past END and its

@@ -840,8 +840,7 @@ static void scene_xfade(int32_t s)
     for (k = 0; k < 4u; k++)
         perf_k[k] = (int8_t)(snap.mac[k] + ((scb.mac[k] - snap.mac[k]) * (int32_t)xf) / XF_MAX);
     fm1_irq_on();
-    ui.force = 1;
-    scn_bar(xf);
+    scn_bar(xf);                                        /* (no ui.force: the screen would be redrawn whole each turn) */
 }
 /* FX + SELECT: the macro turned last back to 0 (its off point); FX + PRESETS: all four */
 static void perf_reset(int all)

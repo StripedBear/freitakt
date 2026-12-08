@@ -194,6 +194,8 @@ typedef struct track {
     /* sequencer */
     step_t step[NSTEP];
     int8_t nt;                   /* the playing note's offset from C4 (the step's, 0 for MIDI, keys): models read TUNE through dm_tune */
+    int16_t gl16;                /* SLIDE (motion.c motion_slide): TUNE's extra while a step slides, 1/16 semitone (the
+                                  * note's way to the next ON step's, PITCH's fraction); a held model reads it (dm_tune16) */
     uint32_t gate_n;             /* ACID: samples until its gate closes, GATE_HELD while the next step decides, 0 closed */
     uint8_t slide_in;            /* ACID: the previous step slides into this one */
     int8_t rat_nt;               /* RATCH: the roll's note (a live hit between its hits leaves it) */

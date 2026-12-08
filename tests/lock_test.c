@@ -552,6 +552,22 @@ static void mlock_cost(void)                       /* host instructions: the loc
 /* SLIDE (FREITAKT 2.0): a step with psl glides its locks to the next ON step's value over every step until it (the
  * steps on: 0 4 8 12, so step 4 glides over steps 4..7) */
 static int e1_at(uint32_t s, uint32_t into) { to_step(s, into); return trk[0].p[P_E1]; }
+static int g16_at(uint32_t s, uint32_t into) { to_step(s, into); return trk[0].gl16; }
+static void slide_note(void)
+{
+    int a, m, z, ok;
+    fresh();
+    trk[0].step[4].nt = 0;
+    trk[0].step[8].nt = 12;
+    trk[0].step[4].psl = 1;
+    play();
+    a = g16_at(4, 100), m = g16_at(6, 100), z = g16_at(7, 5300);
+    ok = a < 8 && m > 70 && m < 120 && z > 160 && z <= 192;
+    ok &= g16_at(8, 100) == 0 && trk[0].nt == 12;
+    stop();
+    printf("      (note slide 0 -> +12: %d %d %d /16)\n", a, m, z);
+    check("slide: step 4's note glides an octave up to step 8's over steps 4..7, then plays it", ok && trk[0].gl16 == 0);
+}
 static void slide_to_knob(void)
 {
     int a, m, z, ok;
@@ -636,6 +652,7 @@ int main(void)
     slide_to_lock();
     slide_off_holds();
     slide_stop_restores();
+    slide_note();
     printf(fails ? "lock_test: %d FAILED\n" : "lock_test: all passed\n", fails);
     return fails ? 1 : 0;
 }
