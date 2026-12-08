@@ -1269,7 +1269,7 @@ static struct {
 static int fxp_pick(void)                             /* what shows now (fxp.kind / id); 0: none */
 {
     uint32_t held = perf_held, e, top = PF_N, best = 0, kind = 0, id = 0;
-    int knob = fxp.kt0 && fxp.kk < 4u && ui.pr.now - fxp.kt0 < HOT_TICKS;
+    int knob = fxp.kt0 && fxp.kk < 4u && ui.pr.now - (fxp.kt0 & ~1u) < HOT_TICKS;
     if (!knob)
         fxp.kt0 = 0;
     for (e = 0; e < PF_N; e++)                        /* the effect held pressed last (a MIDI-held one: its order 0) */
@@ -1562,7 +1562,7 @@ __attribute__((always_inline)) static inline void ui_draw(void)
         rg.thaw = 0;
         return;
     }
-    if (scn.t0 && ui.pr.now - scn.t0 < HOT_TICKS) {   /* SCENES' screen (the timers run on) */
+    if (scn.t0 && ui.pr.now - (scn.t0 & ~1u) < HOT_TICKS) {   /* SCENES' screen (the timers run on) */
         draw_scn();
         if (ui.msg_t)
             ui.msg_t--;
