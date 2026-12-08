@@ -32,9 +32,36 @@ static uint32_t inc_tune(uint32_t inc, int32_t semis)
 }
 
 /* TUNE as the models read it: the knob plus the playing step's note offset (a drum: +-24 semitones) */
-static inline int32_t dm_tune(const struct track *t) { return t->p[P_E0] + clamp(t->nt, -24, 24); }
-/* .. in 1/16 semitone with SLIDE's glide (t->gl16): a model that sounds on (CHORD) follows it while it plays */
-static inline int32_t dm_tune16(const struct track *t) { return dm_tune(t) * 16 + t->gl16; }
+/* .. in 1/16 semitone with SLIDE's glide (t->gl16): a sounding voice follows it (CHORD itself, the others through
+ * their retune: drum_core.c dv_retune) */
+static inline int32_t dm_tune16(const struct track *t) { return (t->p[P_E0] + clamp(t->nt, -24, 24)) * 16 + t->gl16; }
+/* (a hit: the glide's nearest semitone) */
+static inline int32_t dm_tune(const struct track *t) { return (dm_tune16(t) + 8) >> 4; }
+
+/* SLIDE: the models' retune (drum_core.c dv_retune: a sounding voice's pitch x r, Q16; rare, not per sample).
+ * An increment (or a Q24 frequency) x r, saturating */
+static inline uint32_t rt_mul(uint32_t x, uint32_t r)
+{
+    uint64_t y = ((uint64_t)x * r) >> 16;
+    return y > 0xFFFFFFFFu ? 0xFFFFFFFFu : (uint32_t)y;
+}
+static inline int32_t rt_muls(int32_t x, uint32_t r)       /* (x >= 0) */
+{
+    uint64_t y = ((uint64_t)(uint32_t)x * r) >> 16;
+    return y > INT32_MAX ? INT32_MAX : (int32_t)y;
+}
+static void inc1_retune(struct track *t, dvoice_t *v, uint32_t r)   /* one oscillator: inc[0] */
+{
+    (void)t;
+    v->inc[0] = rt_mul(v->inc[0], r);
+}
+static void inc2_retune(struct track *t, dvoice_t *v, uint32_t r)   /* two: inc[0], inc[1] */
+{
+    inc1_retune(t, v, r);
+    v->inc[1] = rt_mul(v->inc[1], r);
+}
+/* a dsvf cutoff that follows TUNE: its base (TUNE 0) plus the tune now, fraction and all */
+static inline int32_t dm_cut(const struct track *t, int32_t base) { return base + ((dm_tune16(t) * CUT_ST) >> 4); }
 
 /* Simper SVF as tsvf (dsp.c), with the band-pass and high-pass outputs */
 static void dsvf_coef(dsvf_t *c, int32_t cut, int32_t reso)       /* cut 0..127 << 8, reso 0..127 */
@@ -256,6 +283,8 @@ static int32_t qsqrt(int32_t x)
 }
 /* MIDI note -> normalized frequency at 44.1 kHz (Q24); its 48 kHz equivalent (f * 44100 / 48000) */
 static inline int32_t qnote(int32_t note) { return qratio(Q24(8.17579891564 / 44100.0 * 64.0), note << 24) >> 6; }
+/* .. of a note in 1/16 semitones (qnote16(n * 16) = qnote(n)) */
+static inline int32_t qnote16(int32_t n16) { return qratio(Q24(8.17579891564 / 44100.0 * 64.0), n16 * (1 << 20)) >> 6; }
 static inline int32_t q48(int32_t f) { return qm(f, Q24(44100.0 / 48000.0)); }
 /* MIDI note (0..127) -> the exact phase increment 2^32 f at 44.1 kHz: one semitone table (2^16 more bits, folded
  * at compile time) shifted by octaves. Naive squares need it: their aliased edges move with a 1e-4 pitch error. */

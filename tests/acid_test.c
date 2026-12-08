@@ -81,6 +81,19 @@ static void test_gate(void)                          /* gate closed: silent with
           !t->v[0].active);
 }
 
+static void test_psl_follow(void)                    /* SLIDE (2.0): the note's glide (gl16) moves a sounding note */
+{
+    track_t *t = acid();
+    int32_t x0;
+    play(t, 96, 0, buf, FS / 20);
+    x0 = t->v[0].x[0];
+    t->gl16 = 5 * 16;                                /* 5 semitones up, mid-note */
+    dm_render_n(t, buf, CTL);
+    check("acid: SLIDE's glide moves the sounding note's pitch at once",
+          t->v[0].x[1] == x0 + 80 && t->v[0].x[0] == x0 + 80);
+    t->gl16 = 0;
+}
+
 static void test_slide(void)                         /* a glide from C3 to C4 reaches C4 in 40..90 ms, no restart */
 {
     track_t *t = acid();
@@ -738,6 +751,7 @@ int main(void)
     test_level_ramp();
     test_seq_gate();
     test_seq_slide();
+    test_psl_follow();
     test_seq_tie();
     test_seq_nlen();
     test_seq_rest();

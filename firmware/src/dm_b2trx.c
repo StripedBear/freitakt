@@ -127,4 +127,4 @@ static void b2trx_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
 #define DM_B2TRX_DEF {"B2TRX", 1, 0, {PD("PITCH", F_SEMI, -24, 24, -1), PD("DECAY", F_INT, 0, 127, 74), \
     PD("RAMP", F_INT, 0, 127, 33), PD("HOLD", F_INT, 0, 127, 22), PD("TICK", F_INT, 0, 127, 7), \
     PD("NOISE", F_INT, 0, 127, 4), PD("DIRT", F_INT, 0, 127, 31), PD("DIST", F_INT, 0, 127, 6)}, b2trx_trigger, \
-    b2trx_render}
+    b2trx_render, 0, 0, 0, inc1_retune}

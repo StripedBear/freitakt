@@ -72,8 +72,17 @@ static void hat_start(track_t *t, dvoice_t *v, int32_t dec)
     const int16_t *p = &t->p[P_E0];
     v->env[0] = ENV1;
     v->k[0] = dk(dec);
-    dsvf_coef(&v->c[0], CUT_7100 + dm_tune(t) * CUT_ST + (p[2] - 64) * 60, 30);
-    dsvf_coef(&v->c[1], CUT_6000 + dm_tune(t) * CUT_ST + (p[3] - 64) * 60, 0);
+    v->x[0] = CUT_7100 + (p[2] - 64) * 60;           /* (SLIDE: the cutoffs less TUNE's) */
+    v->x[1] = CUT_6000 + (p[3] - 64) * 60;
+    dsvf_coef(&v->c[0], v->x[0] + dm_tune(t) * CUT_ST, 30);
+    dsvf_coef(&v->c[1], v->x[1] + dm_tune(t) * CUT_ST, 0);
+}
+/* SLIDE: the filters follow TUNE (the bank does not move) */
+static void hat_retune(track_t *t, dvoice_t *v, uint32_t r)
+{
+    (void)r;
+    dsvf_coef(&v->c[0], dm_cut(t, v->x[0]), 30);
+    dsvf_coef(&v->c[1], dm_cut(t, v->x[1]), 0);
 }
 
 /* HAT C / HAT O: TUNE (filters) DECAY TONE (band) BRIGHT (high-pass) */
@@ -103,11 +112,19 @@ static void cymb_trigger(track_t *t, dvoice_t *v)
 {
     const int16_t *p = &t->p[P_E0];
     int32_t sh = dm_tune(t) * CUT_ST + (p[2] - 64) * 60;
+    v->x[2] = (p[2] - 64) * 60;                      /* (SLIDE: the shift less TUNE's) */
     v->env[0] = v->env[1] = ENV1;
     v->k[0] = dk(80 + p[1] * 24 / 127);
     v->k[1] = dk(75);
     v->x[0] = 32767 - p[3] * 200;
     v->x[1] = 7000 + p[3] * 200;
+    dsvf_coef(&v->c[0], CUT_3440 + sh, 20);
+    dsvf_coef(&v->c[1], CUT_7100 + sh, 20);
+}
+static void cymb_retune(track_t *t, dvoice_t *v, uint32_t r)
+{
+    int32_t sh = dm_cut(t, v->x[2]);
+    (void)r;
     dsvf_coef(&v->c[0], CUT_3440 + sh, 20);
     dsvf_coef(&v->c[1], CUT_7100 + sh, 20);
 }
@@ -145,21 +162,31 @@ static void cowb_trigger(track_t *t, dvoice_t *v)
     v->k[1] = dk(40 + p[1] * 50 / 127);
     v->x[0] = 32767 - p[3] * 150;
     v->x[1] = 6000 + p[3] * 150;
-    dsvf_coef(&v->c[0], CUT_880 + dm_tune(t) * CUT_ST + (p[2] - 64) * 40, 70);
+    v->x[2] = CUT_880 + (p[2] - 64) * 40;            /* (SLIDE: the cutoff less TUNE's) */
+    dsvf_coef(&v->c[0], v->x[2] + dm_tune(t) * CUT_ST, 70);
+}
+static void cowb_retune(track_t *t, dvoice_t *v, uint32_t r)
+{
+    inc2_retune(t, v, r);
+    dsvf_coef(&v->c[0], dm_cut(t, v->x[2]), 70);
 }
 
 #define DM_HATC_DEF {"HATC", 1, 0, {PD("PITCH", F_SEMI, -24, 24, 0), PD("DECAY", F_INT, 0, 127, 64), \
     PD("TONE", F_INT, 0, 127, 64), PD("BRITE", F_INT, 0, 127, 64), PD("-", F_INT, 0, 0, 0), \
-    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, hatc_trigger, hat_render}
+    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, hatc_trigger, hat_render, \
+    0, 0, 0, hat_retune}
 #define DM_HATO_DEF {"HATO", 1, 0, {PD("PITCH", F_SEMI, -24, 24, 0), PD("DECAY", F_INT, 0, 127, 64), \
     PD("TONE", F_INT, 0, 127, 64), PD("BRITE", F_INT, 0, 127, 64), PD("-", F_INT, 0, 0, 0), \
-    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, hato_trigger, hat_render}
+    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, hato_trigger, hat_render, \
+    0, 0, 0, hat_retune}
 #define DM_CYMB_DEF {"CYMB", 2, 0, {PD("PITCH", F_SEMI, -24, 24, 0), PD("DECAY", F_INT, 0, 127, 64), \
     PD("TONE", F_INT, 0, 127, 64), PD("BAL", F_INT, 0, 127, 64), PD("-", F_INT, 0, 0, 0), \
-    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, cymb_trigger, cymb_render}
+    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, cymb_trigger, cymb_render, \
+    0, 0, 0, cymb_retune}
 #define DM_COWB_DEF {"COWB", 1, 0, {PD("PITCH", F_SEMI, -24, 24, 0), PD("DECAY", F_INT, 0, 127, 64), \
     PD("TONE", F_INT, 0, 127, 64), PD("TAIL", F_INT, 0, 127, 64), PD("-", F_INT, 0, 0, 0), \
-    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, cowb_trigger, cowb_render}
+    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, cowb_trigger, cowb_render, \
+    0, 0, 0, cowb_retune}
 
 /* ---- M1-C: integer ports of Mutable Instruments' drum algorithms (Plaits, stmlib), MIT licence:
  * Copyright 2012-2016 Emilie Gillet (emilie.o.gillet@gmail.com).
@@ -175,11 +202,25 @@ static void cowb_trigger(track_t *t, dvoice_t *v)
  * CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE. */
 
+/* the noise's clock at f0; HNOIS: its oscillators (the hit; SLIDE: f0 moved) */
+static void hh_tune(hh_t *k, int32_t f0)
+{
+    static const int32_t HZ[6] = {Q24(200.0 / FS), Q24(7530.0 / FS), Q24(510.0 / FS), Q24(8075.0 / FS),
+                                  Q24(730.0 / FS), Q24(10500.0 / FS)};
+    int32_t i, f = 2 * f0, r;
+    k->nf = qlim(qm(f0, Q24(16.0) + qm(Q24(16.0), QONE - k->noisy)), 0, QONE / 2);
+    if (k->ring) {
+        r = qdiv(q48(f), Q24(0.01) + q48(f));
+        for (i = 0; i < 6; i++)
+            k->osc[i].f = qlim(qm(HZ[i], r), 1, QONE / 4);
+    }
+}
+
 static void hh_start(hh_t *k, int ring, int32_t note, int32_t tone, int32_t decay, int32_t chr, int32_t vel, uint32_t seed)
 {
     static const int32_t RAT[6] = {Q24(1.0), Q24(1.304), Q24(1.466), Q24(1.787), Q24(1.932), Q24(2.536)};
     int32_t n = qknob(chr), d = qknob(decay), t = qknob(tone), acc = qknob(vel);
-    int32_t f0 = qnote(note), f = 2 * f0, cut, i;
+    int32_t f0 = qnote(note), cut, i;
     k->ring = (uint8_t)ring;
     k->edec = QONE - qm(qratio(Q24(0.003), -qm(d, Q24(84.0))), K44);
     k->cdec = QONE - qm(qratio(Q24(0.0025), -qm(d, Q24(36.0))), K44);
@@ -190,7 +231,6 @@ static void hh_start(hh_t *k, int ring, int32_t note, int32_t tone, int32_t deca
     k->col.s1 = k->col.s2 = k->hpf.s1 = k->hpf.s2 = 0;
     n = qm(n, n);
     k->noisy = n;
-    k->nf = qlim(qm(f0, Q24(16.0) + qm(Q24(16.0), QONE - n)), 0, QONE / 2);
     k->rng = seed;
     k->nclk = qrand(&k->rng);              /* the running module's state at a hit: sources run, the noise holds a value */
     k->nsmp = qrand(&k->rng) - QONE / 2;
@@ -202,17 +242,14 @@ static void hh_start(hh_t *k, int ring, int32_t note, int32_t tone, int32_t deca
             k->ph[i] = (uint32_t)qrand(&k->rng) << 8;
         }
     } else {
-        int32_t r = qdiv(q48(f), Q24(0.01) + q48(f));
-        static const int32_t HZ[6] = {Q24(200.0 / FS), Q24(7530.0 / FS), Q24(510.0 / FS), Q24(8075.0 / FS),
-                                      Q24(730.0 / FS), Q24(10500.0 / FS)};
         for (i = 0; i < 6; i++) {
-            k->osc[i].f = qlim(qm(HZ[i], r), 1, QONE / 4);
             k->osc[i].ph = qrand(&k->rng);
             k->osc[i].high = k->osc[i].ph >= QONE / 2;
             k->osc[i].next = i & 1 ? k->osc[i].ph : k->osc[i].high ? QONE : 0;   /* square even, saw odd */
             k->osc[i].lp = k->osc[i].hp = 0;
         }
     }
+    hh_tune(k, f0);
 }
 
 /* Plaits Oscillator, pw 0.5: square (sq = 1) or saw, polyBLEP, one sample late */
@@ -300,6 +337,20 @@ static void hnois_trigger(track_t *t, dvoice_t *v)
     hh_start(&v->ms.hh, 1, HNOIS_NOTE + dm_tune(t), p[2], p[1], p[3], v->vel, (uint32_t)v->rng);
 }
 
+/* SLIDE: HMETL's squares x r; f0 from the tune now (no room for it in hh_t: the largest model state) */
+static void hh_retune(track_t *t, dvoice_t *v, uint32_t r)
+{
+    hh_t *k = &v->ms.hh;
+    int32_t i;
+    if (!k->ring)
+        for (i = 0; i < 6; i++) {
+            uint32_t x = rt_mul(k->inc[i], r);
+            k->inc[i] = x < 2143188679u ? x : 2143188679u;
+        }
+    hh_tune(k, qnote16(clamp((k->ring ? HNOIS_NOTE : HMETL_NOTE) * 16 + dm_tune16(t), 0, 127 * 16)));   /* (qnote's
+                                                         * range) */
+}
+
 static void hh_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
 {
     uint32_t i;
@@ -315,7 +366,9 @@ static void hh_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
 
 #define DM_HMETL_DEF {"METAL", 1, 0, {PD("PITCH", F_SEMI, -24, 24, 0), PD("DECAY", F_INT, 0, 127, 40), \
     PD("TONE", F_INT, 0, 127, 80), PD("NOISE", F_INT, 0, 127, 40), PD("-", F_INT, 0, 0, 0), \
-    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, hmetl_trigger, hh_render}
+    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, hmetl_trigger, hh_render, \
+    0, 0, 0, hh_retune}
 #define DM_HNOIS_DEF {"HISS", 1, 0, {PD("PITCH", F_SEMI, -24, 24, 0), PD("DECAY", F_INT, 0, 127, 40), \
     PD("TONE", F_INT, 0, 127, 80), PD("NOISE", F_INT, 0, 127, 40), PD("-", F_INT, 0, 0, 0), \
-    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, hnois_trigger, hh_render}
+    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, hnois_trigger, hh_render, \
+    0, 0, 0, hh_retune}

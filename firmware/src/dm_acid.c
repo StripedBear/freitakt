@@ -53,6 +53,10 @@ static int32_t acid_pitch(const track_t *t)             /* the target: C4 + the 
 {
     return (60 + t->nt + t->p[P_E0]) * 16;
 }
+static int32_t acid_t16(const track_t *t)               /* SLIDE: TUNE now with its glide, 1/16 semitone */
+{
+    return t->p[P_E0] * 16 + t->gl16;
+}
 static uint32_t acid_decay(int32_t p)                   /* DECAY 0..127 -> DECAY_K 34..121: 30 ms .. 3 s to -60 dB */
 {
     return dk(34 + clamp(p, 0, 127) * 87 / 127);
@@ -63,7 +67,8 @@ static void acid_trigger(track_t *t, dvoice_t *v)
 {
     const int16_t *p = &t->p[P_E0];
     int32_t acc = v->vel > 110u ? clamp(p[5], 0, 127) * 258 : 0;   /* ACCNT (Q15) on an accented note */
-    v->x[0] = v->x[1] = acid_pitch(t);
+    v->x[0] = v->x[1] = acid_pitch(t) + t->gl16;
+    v->inc[2] = (uint32_t)acid_t16(t);                    /* (the tune the pitch was taken at) */
     v->x[2] = 1 | (p[6] ? 4 : 0);                         /* the gate open, the attack running; WAVE */
     v->x[3] = acc;
     v->ph[0] = 0;
@@ -78,7 +83,8 @@ static void acid_trigger(track_t *t, dvoice_t *v)
 static void acid_glide(track_t *t, dvoice_t *v)          /* slide: a new target, nothing restarts */
 {
     const int16_t *p = &t->p[P_E0];
-    v->x[1] = acid_pitch(t);
+    v->x[1] = acid_pitch(t) + t->gl16;
+    v->inc[2] = (uint32_t)acid_t16(t);
     v->t = 0;                                            /* a new note: its lifetime starts */
     v->x[3] = v->vel > 110u ? clamp(p[5], 0, 127) * 258 : 0;   /* the slid-to step's accent, or none */
     if (v->x[3])
@@ -116,6 +122,12 @@ static void acid_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
     int32_t d, G, inv, G1, inv1, dG, dinv, k, gain, gain1, dgain, s0 = v->f[0], s1 = v->f[1], s2 = v->f[2],
                                                                         s3 = v->f[3];
     int32_t sq = v->x[2] & 4, amp = v->env[0];
+    d = acid_t16(t) - (int32_t)v->inc[2];               /* SLIDE (PITCH, the note): the pitch follows at once, the */
+    if (d) {                                            /* glide is the slide's own pace */
+        v->x[0] += d;
+        v->x[1] += d;
+        v->inc[2] = (uint32_t)acid_t16(t);
+    }
     /* pitch: toward the target in the log domain, at least 1/16 semitone a block (no stall short of it) */
     d = v->x[1] - v->x[0];
     if (d) {

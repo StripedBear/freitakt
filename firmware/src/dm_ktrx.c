@@ -77,6 +77,15 @@ static void ktrx_trigger(track_t *t, dvoice_t *v)
     k->k_n = dk(27 + (nz > 64 ? (nz - 64) * 33 / 80 : 0));   /* tau 3 ms, doubling every 32 above 64 */
 }
 
+/* SLIDE: the body and SWEEP x r (the built-in drop, a few ms, as hit) */
+static void ktrx_retune(track_t *t, dvoice_t *v, uint32_t r)
+{
+    ktrx_t *k = &v->ms.kt;
+    (void)t;
+    k->inc0 = rt_mul(k->inc0, r);
+    k->inc_r = rt_mul(k->inc_r, r);
+}
+
 static void ktrx_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
 {
     ktrx_t *k = &v->ms.kt;
@@ -138,4 +147,4 @@ static void ktrx_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
 #define DM_KTRX_DEF {"BDTRX", 1, 0, {PD("PITCH", F_SEMI, -24, 24, -4), PD("DECAY", F_INT, 0, 127, 68), \
     PD("SWEEP", F_INT, 0, 127, 35), PD("SDEC", F_INT, 0, 127, 35), PD("PUNCH", F_INT, 0, 127, 14), \
     PD("NOISE", F_INT, 0, 127, 14), PD("SUB", F_INT, 0, 127, 35), PD("CLIP", F_INT, 0, 127, 24)}, ktrx_trigger, \
-    ktrx_render}
+    ktrx_render, 0, 0, 0, ktrx_retune}

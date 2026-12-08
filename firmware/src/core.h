@@ -119,6 +119,7 @@ typedef struct { int32_t a1, a2, a3, k; } dsvf_t;   /* dm_dsp.c: SVF with LP / B
 
 typedef struct {                 /* one drum voice; the fields' meaning is the model's */
     uint8_t active, vel;
+    int16_t tu16;                /* SLIDE: the tune its pitch was set at, 1/16 semitone (drum_core.c dv_retune) */
     uint32_t age;                /* hit order (voice stealing) */
     uint32_t t;                  /* samples since the hit (models that need it) */
     uint32_t ph[3], inc[3];      /* oscillator phases and increments */
@@ -144,6 +145,7 @@ typedef struct {
     uint8_t weight;              /* what a voice counts toward DRUM_MAXV: 0 / 1 = 1, 2 = a heavy model (M1-C) */
     void (*glide)(struct track *t, dvoice_t *v);         /* ACID: the voice moves to the track's note, no restart */
     void (*gate)(struct track *t, dvoice_t *v, int open); /* ACID: 0 = the gate closes (release) */
+    void (*retune)(struct track *t, dvoice_t *v, uint32_t r);   /* SLIDE: a sounding voice's pitch x r (Q16) */
 } dmodel_t;
 
 /* ------------------------------------------------------------ track --- */

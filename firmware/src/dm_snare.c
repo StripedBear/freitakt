@@ -119,7 +119,9 @@ static void c808_trigger(track_t *t, dvoice_t *v)
     clap_start(v, 441, 3, 0);                        /* 3 x 10 ms */
     v->k[1] = dk(40 + p[1] * 40 / 127);
     v->x[2] = p[3] * 200;
-    dsvf_coef(&v->c[0], CUT_1000 + (p[2] - 64) * 80 + dm_tune(t) * CUT_ST, 60);
+    v->f[2] = CUT_1000 + (p[2] - 64) * 80;         /* (SLIDE: the band's cutoff less TUNE's, its reso) */
+    v->f[3] = 60;
+    dsvf_coef(&v->c[0], v->f[2] + dm_tune(t) * CUT_ST, 60);
 }
 
 /* 909 CLAP: TUNE DECAY TONE SPREAD */
@@ -129,21 +131,34 @@ static void c909_trigger(track_t *t, dvoice_t *v)
     clap_start(v, 353, 3, (uint32_t)p[3] * 2u);      /* 3 x ~8 ms, randomised */
     v->k[1] = dk(35 + p[1] * 40 / 127);
     v->x[2] = 9000;
-    dsvf_coef(&v->c[0], CUT_1200 + (p[2] - 64) * 80 + dm_tune(t) * CUT_ST, 70);
+    v->f[2] = CUT_1200 + (p[2] - 64) * 80;
+    v->f[3] = 70;
+    dsvf_coef(&v->c[0], v->f[2] + dm_tune(t) * CUT_ST, 70);
+}
+
+/* SLIDE: the claps' band follows TUNE */
+static void clap_retune(track_t *t, dvoice_t *v, uint32_t r)
+{
+    (void)r;
+    dsvf_coef(&v->c[0], dm_cut(t, v->f[2]), v->f[3]);
 }
 
 #define DM_S808_DEF {"S808", 1, 0, {PD("PITCH", F_SEMI, -24, 24, 0), PD("DECAY", F_INT, 0, 127, 64), \
     PD("TONE", F_INT, 0, 127, 64), PD("SNAP", F_INT, 0, 127, 90), PD("NTONE", F_INT, 0, 127, 64), \
-    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, s808_trigger, snare_render}
+    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, s808_trigger, snare_render, \
+    0, 0, 0, inc2_retune}
 #define DM_S909_DEF {"S909", 1, 0, {PD("PITCH", F_SEMI, -24, 24, 0), PD("DECAY", F_INT, 0, 127, 64), \
     PD("BODY", F_INT, 0, 127, 80), PD("SNAP", F_INT, 0, 127, 80), PD("NTONE", F_INT, 0, 127, 64), \
-    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, s909_trigger, snare_render}
+    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, s909_trigger, snare_render, \
+    0, 0, 0, inc2_retune}
 #define DM_C808_DEF {"C808", 1, 0, {PD("PITCH", F_SEMI, -24, 24, 0), PD("DECAY", F_INT, 0, 127, 64), \
     PD("TONE", F_INT, 0, 127, 64), PD("TAIL", F_INT, 0, 127, 64), PD("-", F_INT, 0, 0, 0), \
-    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, c808_trigger, clap_render}
+    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, c808_trigger, clap_render, \
+    0, 0, 0, clap_retune}
 #define DM_C909_DEF {"C909", 1, 0, {PD("PITCH", F_SEMI, -24, 24, 0), PD("DECAY", F_INT, 0, 127, 64), \
     PD("TONE", F_INT, 0, 127, 64), PD("SPRD", F_INT, 0, 127, 40), PD("-", F_INT, 0, 0, 0), \
-    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, c909_trigger, clap_render}
+    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, c909_trigger, clap_render, \
+    0, 0, 0, clap_retune}
 
 /* ---- M1-C: integer ports of Mutable Instruments' drum algorithms (Plaits, stmlib), MIT licence:
  * Copyright 2012-2016 Emilie Gillet (emilie.o.gillet@gmail.com).
@@ -159,21 +174,32 @@ static void c909_trigger(track_t *t, dvoice_t *v)
  * CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
  * DEALINGS IN THE SOFTWARE. */
 
-static void ssnap_start(ssnap_t *k, int32_t note, int32_t tone, int32_t decay, int32_t chr, int32_t vel, uint32_t seed)
+/* the shell's modes and the noise band at f0 (the hit; SLIDE: f0 moved, the states kept) */
+static void ssnap_tune(ssnap_t *k)
 {
     static const int32_t MODE[5] = {Q24(1.00), Q24(2.00), Q24(3.18), Q24(4.16), Q24(5.62)};
+    int32_t i, fn;
+    for (i = 0; i < 5; i++) {
+        int32_t f = qmin(qm(k->f0, MODE[i]), Q24(0.499)), qi = i == 0 ? k->q : k->q / 4;
+        qsvf_set(&k->res[i], qtan_fast(f), qinv12(4096 + (int32_t)(((int64_t)qi * q48(f)) >> 20)));
+    }
+    fn = qlim(16 * k->f0, 0, Q24(0.499));
+    qsvf_set(&k->nf, qtan_fast(fn), qdiv(QONE, QONE + qm(q48(fn), Q24(1.5))));
+}
+
+static void ssnap_start(ssnap_t *k, int32_t note, int32_t tone, int32_t decay, int32_t chr, int32_t vel, uint32_t seed)
+{
     int32_t sn = qknob(chr), d = qknob(decay), t = qknob(tone), acc = qknob(vel);
-    int32_t f0 = qnote(note), dxt = qm(d, QONE + qm(d, d - QONE)), q, fn, i;
-    q = qratio(Q24(2000.0 / 65536.0), qm(dxt, Q24(84.0)));     /* q / 2^16 */
+    int32_t dxt = qm(d, QONE + qm(d, d - QONE)), i;
+    k->f0 = qnote(note);
+    k->q = qratio(Q24(2000.0 / 65536.0), qm(dxt, Q24(84.0)));  /* q / 2^16 */
     k->ndec = QONE - qm(qratio(Q24(0.0017), -qm(d, Q24(50.0) + qm(sn, Q24(10.0)))), K44);
     k->leak = qm(qm(sn, 2 * QONE - sn), Q24(0.1));
     k->snappy = qlim(qm(sn, Q24(1.1)) - Q24(0.05), 0, QONE);
     k->pulse_h = Q24(3.0) + qm(Q24(7.0), acc);
-    for (i = 0; i < 5; i++) {
-        int32_t f = qmin(qm(f0, MODE[i]), Q24(0.499)), qi = i == 0 ? q : q / 4;
-        qsvf_set(&k->res[i], qtan_fast(f), qinv12(4096 + (int32_t)(((int64_t)qi * q48(f)) >> 20)));
+    ssnap_tune(k);
+    for (i = 0; i < 5; i++)
         k->res[i].s1 = k->res[i].s2 = 0;
-    }
     if (t < Q24(0.666667)) {
         t = qm(t, Q24(1.5));
         k->gain[0] = Q24(1.5) + qm(qm(QONE - t, QONE - t), Q24(4.5));
@@ -188,8 +214,6 @@ static void ssnap_start(ssnap_t *k, int32_t note, int32_t tone, int32_t decay, i
             t = qm(t, t);
         }
     }
-    fn = qlim(16 * f0, 0, Q24(0.499));
-    qsvf_set(&k->nf, qtan_fast(fn), qdiv(QONE, QONE + qm(q48(fn), Q24(1.5))));
     k->nf.s1 = k->nf.s2 = 0;
     k->rem = FS / 1000;
     k->nenv = 2 * QONE;
@@ -233,6 +257,13 @@ static void ssnap_trigger(track_t *t, dvoice_t *v)
     ssnap_start(&v->ms.ss, SSNAP_NOTE + dm_tune(t), p[2], p[1], p[3], v->vel, (uint32_t)v->rng);
 }
 
+static void ssnap_retune(track_t *t, dvoice_t *v, uint32_t r)
+{
+    (void)t;
+    v->ms.ss.f0 = rt_muls(v->ms.ss.f0, r);
+    ssnap_tune(&v->ms.ss);
+}
+
 static void ssnap_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
 {
     uint32_t i;
@@ -248,7 +279,16 @@ static void ssnap_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
 
 #define DM_SSNAP_DEF {"SNAP", 1, 0, {PD("PITCH", F_SEMI, -24, 24, 0), PD("DECAY", F_INT, 0, 127, 64), \
     PD("TONE", F_INT, 0, 127, 64), PD("SNAP", F_INT, 0, 127, 64), PD("-", F_INT, 0, 0, 0), \
-    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, ssnap_trigger, ssnap_render, 2}
+    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, ssnap_trigger, ssnap_render, 2, \
+    0, 0, ssnap_retune}
+
+/* the filters at f0 (the hit; SLIDE: f0 moved, the states kept) */
+static void scrak_tune(scrak_t *k)
+{
+    qpole_set(&k->shp, qtan_fast(qmin(10 * k->f0, QONE / 2)));
+    qsvf_set(&k->slp, qtan48(qmin(35 * q48(k->f0), QONE / 2)), k->slp.r);   /* up to Nyquist: in Hz */
+    qpole_set(&k->dlp, qtan_fast(3 * k->f0));
+}
 
 static void scrak_start(scrak_t *k, int32_t note, int32_t tone, int32_t decay, int32_t chr, int32_t vel, uint32_t seed)
 {
@@ -264,9 +304,8 @@ static void scrak_start(scrak_t *k, int32_t note, int32_t tone, int32_t decay, i
     k->slvl = qsqrt(sn);
     r = qlim(qm(Q24(0.125) - q48(f0), Q24(8.0)), 0, QONE);
     k->rna = qm(qm(r, r), fa);
-    qpole_set(&k->shp, qtan_fast(qmin(10 * f0, QONE / 2)));
-    qsvf_set(&k->slp, qtan48(qmin(35 * q48(f0), QONE / 2)), qdiv(QONE, Q24(0.5) + 2 * sn));   /* up to Nyquist: in Hz */
-    qpole_set(&k->dlp, qtan_fast(3 * f0));
+    k->slp.r = qdiv(QONE, Q24(0.5) + 2 * sn);
+    scrak_tune(k);
     k->dlp.s = k->shp.s = k->slp.s1 = k->slp.s2 = 0;
     k->samp = k->damp = Q24(0.3) + qm(Q24(0.7), acc);
     k->fm = QONE;
@@ -327,6 +366,13 @@ static void scrak_trigger(track_t *t, dvoice_t *v)
     scrak_start(&v->ms.sc, SCRAK_NOTE + dm_tune(t), p[2], p[1], p[3], v->vel, (uint32_t)v->rng);
 }
 
+static void scrak_retune(track_t *t, dvoice_t *v, uint32_t r)
+{
+    (void)t;
+    v->ms.sc.f0 = rt_muls(v->ms.sc.f0, r);
+    scrak_tune(&v->ms.sc);
+}
+
 static void scrak_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
 {
     uint32_t i;
@@ -342,4 +388,5 @@ static void scrak_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
 
 #define DM_SCRAK_DEF {"CRACK", 1, 0, {PD("PITCH", F_SEMI, -24, 24, 0), PD("DECAY", F_INT, 0, 127, 64), \
     PD("FM", F_INT, 0, 127, 64), PD("SNAP", F_INT, 0, 127, 64), PD("-", F_INT, 0, 0, 0), \
-    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, scrak_trigger, scrak_render, 2}
+    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, scrak_trigger, scrak_render, 2, \
+    0, 0, scrak_retune}

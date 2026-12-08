@@ -773,7 +773,23 @@ static void smpl_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
     smp_render(v, out, n, vel_gain(v), v->x[0], t->p[P_E3], v->k[2] ? smpl_env(v, n) : 0);
 }
 
+/* SLIDE: the playback rate x r, held to smp_go's range (-8 .. +3 octaves); a chop's note picks the chop, not the
+ * pitch: it stays */
+static void smpl_retune(track_t *t, dvoice_t *v, uint32_t r)
+{
+    voice_t *s = &v->sv;
+    const smp_zone_t *z;
+    uint32_t q, lo, hi;
+    if (smpl_chop(t) >= 0)
+        return;
+    z = smp_zone((uint32_t)s->s[4]);
+    lo = z->rate >> 8;                                  /* (pow2_q16(-1536) >> 8 = 1, pow2_q16(576) >> 8 = 2048) */
+    hi = 2048u * lo;
+    q = rt_mul((uint32_t)s->s[5], r);
+    s->s[5] = (int32_t)(q < lo ? lo : q > hi ? hi : q);
+}
+
 #define DM_SMPL_DEF {"SAMPL", 2, 0, {PD("PITCH", F_SEMI, -24, 24, 0), PD("DECAY", F_INT, 0, 127, 127), \
     PD("TONE", F_INT, 0, 127, 127), PD("DRIVE", F_PCT, 0, 127, 0), PE("SET", SMP_ALL_NAMES, 0), \
     PD("SLOT", F_SLOT, -16, -1, -16), PD("START", F_INT, 0, 127, 0), PD("END", F_INT, 1, 127, 127)}, smpl_trigger, \
-    smpl_render}
+    smpl_render, 0, 0, 0, smpl_retune}

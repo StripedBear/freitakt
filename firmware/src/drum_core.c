@@ -214,6 +214,7 @@ static void drum_play(track_t *t, uint32_t vel, int32_t nt)
         v = dv_alloc(t, t->v, nv, m->weight ? m->weight : 1u);
         dv_init(v, vel);
         m->trigger(t, v);
+        v->tu16 = (int16_t)(dm_tune(t) * 16);           /* (SLIDE: the pitch it was set at) */
         if (!trk_silent(t))                             /* heard (a muted COMP ghost source plays unheard): its */
             trk_hits[t - trk]++;                        /* black key flashes */
     }
@@ -306,6 +307,16 @@ static uint32_t vg_render(int32_t *out, uint32_t n)
     return 1;
 }
 
+/* SLIDE (PITCH, the note): a sounding voice follows the track's tune (whole 1/8 semitones: few rescalings) */
+static void dv_retune(track_t *t, const dmodel_t *m, dvoice_t *v)
+{
+    int32_t d = dm_tune16(t) - v->tu16;
+    if (d > 1 || d < -1) {
+        m->retune(t, v, pow2_q16(clamp(d, -768, 768)));
+        v->tu16 = (int16_t)(v->tu16 + d);
+    }
+}
+
 /* track t's voices and tail into out (cleared first); returns non-zero while anything sounds */
 static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
 {
@@ -324,6 +335,8 @@ static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
     m = &DMODELS[t->model % NMODELS];                    /* (the voices' own model) */
     for (i = 0; i < NDV; i++)
         if (t->v[i].active) {
+            if (m->retune)
+                dv_retune(t, m, &t->v[i]);
             m->render(t, &t->v[i], out, n);
             nr++;
         }

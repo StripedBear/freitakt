@@ -1367,12 +1367,12 @@ static void draw_fxpop(void)                          /* as draw_kpop: the name,
 }
 
 /* SCENES (2.0): a screen of its own, the theme inverted (ink ground, ground ink), large: SCENE A / RELOAD B ..
- * (scn_say) or the crossfader (scn_bar): a frame, A at the top left, B at the bottom right, a row of 16 blocks between
+ * (scn_say) or the crossfader (scn_bar): a frame, A at the top left, B at the bottom right, a row of 20 blocks between
  * (as many solid as the fader is towards B), HOT_MS after the last; the whole screen once (on entry, a mode change),
  * then only the middle strip when it changes */
 #define SCN_Y 70
 #define SCN_H 100
-#define SCN_CELLS 16
+#define SCN_CELLS 20
 static struct {
     uint32_t t0, sig;
     uint8_t on, bar, xf;
@@ -1395,7 +1395,10 @@ static void draw_scn(void)
     uint16_t gr = C_INK, ink = C_BG;                  /* (inverted) */
     uint32_t sig = scn.bar ? 0x5842u + scn.xf * 7u : str_hash(0x5343u, scn.s), mode = 2u + scn.bar;
     if (scn.on != mode || ui.force) {                 /* the whole screen: ground, frame, A and B */
-        lcd_fill(0, 0, 240, 240, gr);
+        lcd_fill(0, 0, 240, SCN_Y, gr);              /* (not under the strip: its blit covers it, no blink) */
+        lcd_fill(0, SCN_Y + SCN_H, 240, 240 - SCN_Y - SCN_H, gr);
+        lcd_fill(0, SCN_Y, 10, SCN_H, gr);
+        lcd_fill(230, SCN_Y, 10, SCN_H, gr);
         lcd_fill(6, 6, 228, 4, ink);
         lcd_fill(6, 230, 228, 4, ink);
         lcd_fill(6, 10, 4, 220, ink);
@@ -1419,11 +1422,11 @@ static void draw_scn(void)
     if (scn.bar) {
         int32_t i, n = ((int32_t)scn.xf * SCN_CELLS + 16) / 32;   /* (the fader: 0..32) */
         for (i = 0; i < SCN_CELLS; i++) {
-            int32_t x = 14 + i * 12;
+            int32_t x = 11 + i * 10;
             if (i < n)
-                cv_rect(x, 25, 9, 50, ink);           /* # */
+                cv_rect(x, 25, 8, 50, ink);           /* # */
             else
-                cv_rect(x, 66, 9, 9, ink);            /* . */
+                cv_rect(x, 67, 8, 8, ink);            /* . */
         }
     } else {
         uint32_t sc = md_fit_sc(scn.s, 208, 8u);

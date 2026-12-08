@@ -59,4 +59,5 @@ static void fm_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
 
 #define DM_FM_DEF {"FM", 2, 0, {PD("PITCH", F_SEMI, -24, 24, 0), PD("DECAY", F_INT, 0, 127, 50), \
     PD("INDEX", F_INT, 0, 127, 60), PE("RATIO", N_FMRATIO, 2), PD("MDEC", F_INT, 0, 127, 40), \
-    PD("SWEEP", F_INT, 0, 127, 0), PD("FBK", F_INT, 0, 127, 0), PD("VEL", F_INT, 0, 127, 64)}, fm_trigger, fm_render}
+    PD("SWEEP", F_INT, 0, 127, 0), PD("FBK", F_INT, 0, 127, 0), PD("VEL", F_INT, 0, 127, 64)}, fm_trigger, fm_render, \
+    0, 0, 0, inc2_retune}

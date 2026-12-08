@@ -243,7 +243,30 @@ static void cbtrx_trigger(track_t *t, dvoice_t *v)
     memset(&c->pk, 0, sizeof c->pk);
 }
 
+/* SLIDE: both squares x r, DAMP's band-pass on B and ENH's resonator follow (their states kept) */
+static void cbtrx_retune(track_t *t, dvoice_t *v, uint32_t r)
+{
+    trxcb_t *c = &v->ms.cb;
+    int32_t enh = clamp(t->p[P_E0 + 2], 0, 127), s1, s2;
+    c->ib = rt_mul(c->ib, r);
+    c->ia = rt_mul(c->ia, r);
+    if (c->m) {
+        s1 = c->db.s1, s2 = c->db.s2;
+        trxm_svf(&c->db, (int32_t)(c->ib >> 8), Q24(1 / 50.0));
+        c->db.s1 = s1, c->db.s2 = s2;
+        s1 = c->da.s1, s2 = c->da.s2;
+        c->da = c->db;
+        c->da.s1 = s1, c->da.s2 = s2;
+    }
+    if (c->erk) {
+        int32_t fr = (int32_t)(((int64_t)cb_enh(CB_EF, enh) * 155828) >> 12);
+        s1 = c->enh.s1, s2 = c->enh.s2;
+        trxm_svf(&c->enh, trxm_q24(fr, clamp(dm_tune16(t), -768, 768) * 256), Q24(1 / 21.5));
+        c->enh.s1 = s1, c->enh.s2 = s2;
+    }
+}
+
 #define DM_CBTRX_DEF {"CBTRX", 1, 0, {PD("PITCH", F_SEMI, -24, 24, 0), PD("DECAY", F_INT, 0, 127, 48), \
     PD("ENH", F_INT, 0, 127, 127), PD("DAMP", F_INT, 0, 127, 127), PD("TONE", F_INT, 0, 127, 0), \
     PD("BUMP", F_INT, 0, 127, 0), PD("PTCH", F_INT, 0, 127, 105), PD("-", F_INT, 0, 0, 0)}, cbtrx_trigger, \
-    cbtrx_render}
+    cbtrx_render, 0, 0, 0, cbtrx_retune}

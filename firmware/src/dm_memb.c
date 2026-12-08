@@ -31,7 +31,9 @@ static void memb_trigger(track_t *t, dvoice_t *v)
         B->gain = vel_gain(v);                        /* (a fresh head: no ramp) */
     }
     B->m.trig = 1;
+    v->inc[0] = qnote_inc(MEMB_NOTE + dm_tune(t));   /* the head's pitch (SLIDE: inc1_retune) */
 }
+
 
 static void memb_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
 {
@@ -42,7 +44,7 @@ static void memb_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
     uint32_t i;
     if (n > CTL)
         n = CTL;
-    px_memb_block(&B->k, &B->m, qnote_inc(MEMB_NOTE + dm_tune(t)), p[3] * 516, p[2] * 516, p[1] * 516, acc, p[4] * 516,
+    px_memb_block(&B->k, &B->m, v->inc[0], p[3] * 516, p[2] * 516, p[1] * 516, acc, p[4] * 516,
                   p[5] * 6192);
     px_modal_run(&B->k, &B->m, y, ax, n);
     dg = (vel_gain(v) - g) / (int32_t)n;              /* a re-strike's velocity: the ringing head follows over the block */
@@ -74,4 +76,5 @@ static void memb_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
 
 #define DM_MEMB_DEF {"SKIN", 1, 0, {PD("PITCH", F_SEMI, -24, 24, 0), PD("DECAY", F_INT, 0, 127, 60), \
     PD("TONE", F_INT, 0, 127, 64), PD("HEAD", F_INT, 0, 127, 20), PD("POS", F_INT, 0, 127, 40), \
-    PD("BEND", F_INT, 0, 127, 30), PD("STICK", F_INT, 0, 127, 24), PD("-", F_INT, 0, 0, 0)}, memb_trigger, memb_render, 2}
+    PD("BEND", F_INT, 0, 127, 30), PD("STICK", F_INT, 0, 127, 24), PD("-", F_INT, 0, 0, 0)}, memb_trigger, memb_render, 2, \
+    0, 0, inc1_retune}

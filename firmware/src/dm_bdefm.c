@@ -75,6 +75,12 @@ static void bdefm_trigger_m(track_t *t, dvoice_t *v, uint32_t mc)
 static void bdefm_trigger(track_t *t, dvoice_t *v) { bdefm_trigger_m(t, v, 0); }
 static void xtefm_trigger(track_t *t, dvoice_t *v) { bdefm_trigger_m(t, v, 1); }
 
+static void bdefm_retune(track_t *t, dvoice_t *v, uint32_t r)   /* SLIDE: the carrier (the modulator follows it) */
+{
+    (void)t;
+    v->ms.bdefm.inc0 = rt_mul(v->ms.bdefm.inc0, r);
+}
+
 static void bdefm_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
 {
     bdefm_t *b = &v->ms.bdefm;
@@ -133,8 +139,8 @@ static void bdefm_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
 #define DM_BDEFM_DEF {"BDEFM", 1, 0, {PD("PITCH", F_SEMI, -24, 24, -13), PD("DECAY", F_INT, 0, 127, 68), \
     PD("RAMP", F_INT, 0, 127, 10), PD("RDEC", F_INT, 0, 127, 32), PD("MOD", F_INT, 0, 127, 29), \
     PD("MFRQ", F_INT, 0, 127, 5), PD("MDEC", F_INT, 0, 127, 4), PD("MFB", F_INT, 0, 127, 24)}, bdefm_trigger, \
-    bdefm_render}
+    bdefm_render, 0, 0, 0, bdefm_retune}
 #define DM_XTEFM_DEF {"TMEFM", 1, 0, {PD("PITCH", F_SEMI, -24, 24, 12), PD("DECAY", F_INT, 0, 127, 85), \
     PD("RAMP", F_INT, 0, 127, 62), PD("RDEC", F_INT, 0, 127, 36), PD("MOD", F_INT, 0, 127, 64), \
     PD("MFRQ", F_INT, 0, 127, 4), PD("MDEC", F_INT, 0, 127, 45), PD("CLIC", F_INT, 0, 127, 51)}, xtefm_trigger, \
-    bdefm_render}
+    bdefm_render, 0, 0, 0, bdefm_retune}

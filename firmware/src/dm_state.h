@@ -21,6 +21,7 @@ typedef struct {
 } kpunc_t;
 typedef struct {
     int32_t gain[5], snappy, leak, ndec, pulse_h;
+    int32_t f0, q;                      /* the pitch, the shell's q / 2^16 (SLIDE: ssnap_tune again) */
     int32_t pulse, pulse_lp, nenv;
     int32_t rem;
     uint32_t rng;

@@ -35,6 +35,13 @@ static void body_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
         dm_end(v);
 }
 
+/* SLIDE: the base, the blip, the sweep follow the pitch */
+static void body_retune(track_t *t, dvoice_t *v, uint32_t r)
+{
+    inc2_retune(t, v, r);
+    v->x[0] = rt_muls(v->x[0], r);
+}
+
 /* 909 KICK: TUNE DECAY SWEEP CLICK, SWEEP-TIME DRIVE */
 static void k909_trigger(track_t *t, dvoice_t *v)
 {
@@ -68,10 +75,12 @@ static void k808_trigger(track_t *t, dvoice_t *v)
 
 #define DM_K808_DEF {"K808", 1, 0, {PD("PITCH", F_SEMI, -24, 24, 0), PD("DECAY", F_INT, 0, 127, 80), \
     PD("TONE", F_INT, 0, 127, 40), PD("DIP", F_INT, 0, 127, 40), PD("DRIVE", F_PCT, 0, 127, 30), \
-    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, k808_trigger, body_render}
+    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, k808_trigger, body_render, \
+    0, 0, 0, body_retune}
 #define DM_K909_DEF {"K909", 1, 0, {PD("PITCH", F_SEMI, -24, 24, 0), PD("DECAY", F_INT, 0, 127, 64), \
     PD("SWEEP", F_INT, 0, 127, 70), PD("CLICK", F_INT, 0, 127, 50), PD("SWPT", F_INT, 0, 127, 40), \
-    PD("DRIVE", F_PCT, 0, 127, 20), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, k909_trigger, body_render}
+    PD("DRIVE", F_PCT, 0, 127, 20), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, k909_trigger, body_render, \
+    0, 0, 0, body_retune}
 
 /* ---- M1-C: integer ports of Mutable Instruments' drum algorithms (Plaits, stmlib), MIT licence:
  * Copyright 2012-2016 Emilie Gillet (emilie.o.gillet@gmail.com).
@@ -162,6 +171,14 @@ static void kboom_trigger(track_t *t, dvoice_t *v)
     kboom_start(&v->ms.kb, KBOOM_NOTE + dm_tune(t), p[2], p[1], p[3], v->vel);
 }
 
+static void kboom_retune(track_t *t, dvoice_t *v, uint32_t r)   /* (the resonator follows f0 every 2 samples) */
+{
+    kboom_t *k = &v->ms.kb;
+    (void)t;
+    k->f0 = rt_muls(k->f0, r);
+    k->tone_f = qmin(rt_muls(k->tone_f, r), QONE);
+}
+
 static void kboom_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
 {
     uint32_t i;
@@ -177,7 +194,8 @@ static void kboom_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
 
 #define DM_KBOOM_DEF {"BOOM", 1, 0, {PD("PITCH", F_SEMI, -24, 24, 0), PD("DECAY", F_INT, 0, 127, 64), \
     PD("TONE", F_INT, 0, 127, 64), PD("PUNCH", F_INT, 0, 127, 32), PD("-", F_INT, 0, 0, 0), \
-    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, kboom_trigger, kboom_render, 2}
+    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, kboom_trigger, kboom_render, 2, \
+    0, 0, kboom_retune}
 
 static void kpunc_start(kpunc_t *k, int32_t note, int32_t tone, int32_t decay, int32_t chr, int32_t vel, uint32_t seed)
 {
@@ -260,6 +278,14 @@ static void kpunc_trigger(track_t *t, dvoice_t *v)
     kpunc_start(&v->ms.kp, KPUNC_NOTE + dm_tune(t), p[2], p[1], p[3], v->vel, (uint32_t)v->rng);
 }
 
+static void kpunc_retune(track_t *t, dvoice_t *v, uint32_t r)
+{
+    kpunc_t *k = &v->ms.kp;
+    (void)t;
+    k->f0 = rt_muls(k->f0, r);
+    k->tone_f = qmin(rt_muls(k->tone_f, r), QONE);
+}
+
 static void kpunc_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
 {
     uint32_t i;
@@ -275,4 +301,5 @@ static void kpunc_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
 
 #define DM_KPUNC_DEF {"PUNCH", 1, 0, {PD("PITCH", F_SEMI, -24, 24, 0), PD("DECAY", F_INT, 0, 127, 64), \
     PD("TONE", F_INT, 0, 127, 64), PD("FM", F_INT, 0, 127, 64), PD("-", F_INT, 0, 0, 0), \
-    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, kpunc_trigger, kpunc_render, 2}
+    PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0), PD("-", F_INT, 0, 0, 0)}, kpunc_trigger, kpunc_render, 2, \
+    0, 0, kpunc_retune}

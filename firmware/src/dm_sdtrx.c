@@ -87,8 +87,8 @@ static void sdtrx_trigger(track_t *t, dvoice_t *v)
     uint32_t tb8;
     v->ph[0] = v->ph[1] = v->ph[2] = 0xC0000000u;       /* both sines start at their trough */
     v->inc[0] = inc_tune(HZ(341.8), s);
-    v->inc[1] = inc_tune((uint32_t)((SDTRX_F1[be] * SDTRX_INC4) >> 16), s) << 5;   /* B's start: a block's worth of
-                                                         * F1 (mod 2^32: aliased, as the machine's) */
+    v->inc[1] = inc_tune((uint32_t)((SDTRX_F1[be] * SDTRX_INC4) >> 16), s);   /* B's start: F1 (a block's worth of
+                                                         * it a block, mod 2^32: aliased, as the machine's) */
     v->inc[2] = inc_tune((uint32_t)((SDTRX_F2[be] * SDTRX_INC4) >> 16), s);
     k->ga = 32768 - to * 129;                           /* TONE: A (1 - T / 254) + B (T / 254) */
     k->gb = to * 129;
@@ -117,6 +117,15 @@ static void sdtrx_trigger(track_t *t, dvoice_t *v)
     v->rng = SDTRX_SEED;
 }
 
+/* SLIDE: both sines and BUMP x r (the noise stays) */
+static void sdtrx_retune(track_t *t, dvoice_t *v, uint32_t r)
+{
+    sdtrx_t *k = &v->ms.sd;
+    inc2_retune(t, v, r);
+    v->inc[2] = rt_mul(v->inc[2], r);
+    k->bk = rt_muls(k->bk, r);
+}
+
 static void sdtrx_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
 {
     sdtrx_t *k = &v->ms.sd;
@@ -126,7 +135,7 @@ static void sdtrx_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
         int32_t osc, y;
         if (!(tt & 31u) && tt >= 32u) {                 /* osc B: a block starts from its start phase */
             if (tt >= 64u)
-                v->ph[2] += v->inc[1];
+                v->ph[2] += v->inc[1] << 5;
             v->ph[1] = v->ph[2];
         }
         osc = mulq15(sine_i(v->ph[0]), k->ga);
@@ -183,4 +192,4 @@ static void sdtrx_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
 #define DM_SDTRX_DEF {"SDTRX", 1, 0, {PD("PITCH", F_SEMI, -24, 24, 0), PD("DECAY", F_INT, 0, 127, 7), \
     PD("SNAP", F_INT, 0, 127, 127), PD("TONE", F_INT, 0, 127, 0), PD("BUMP", F_INT, 0, 127, 0), \
     PD("BENV", F_INT, 0, 127, 64), PD("CLIP", F_INT, 0, 127, 92), PD("-", F_INT, 0, 0, 0)}, sdtrx_trigger, \
-    sdtrx_render}
+    sdtrx_render, 0, 0, 0, sdtrx_retune}

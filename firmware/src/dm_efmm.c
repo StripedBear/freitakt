@@ -315,15 +315,46 @@ static void cyefm_trigger(track_t *t, dvoice_t *v)
     c->lvl = CYEFM_LVL;
 }
 
+/* SLIDE: the carriers and their modulators x r (MFRQ's ratio kept) */
+static void cbefm_retune(track_t *t, dvoice_t *v, uint32_t r)
+{
+    cbefm_t *c = &v->ms.cbe;
+    int k;
+    (void)t;
+    for (k = 0; k < 2; k++) {
+        c->inc[k] = rt_mul(c->inc[k], r);
+        c->minc[k] = rt_mul(c->minc[k], r);
+    }
+}
+
+static void hhefm_retune(track_t *t, dvoice_t *v, uint32_t r)
+{
+    hhefm_t *c = &v->ms.hhe;
+    (void)t;
+    c->inc = rt_mul(c->inc, r);
+    c->minc = rt_mul(c->minc, r);
+}
+
+static void cyefm_retune(track_t *t, dvoice_t *v, uint32_t r)   /* (the HPF stays: HPF's, not TUNE's) */
+{
+    cyefm_t *c = &v->ms.cye;
+    int k;
+    (void)t;
+    for (k = 0; k < 4; k++) {
+        c->wc[k] = rt_mul(c->wc[k], r);
+        c->wm[k] = rt_mul(c->wm[k], r);
+    }
+}
+
 #define DM_CBEFM_DEF {"CBEFM", 1, 0, {PD("PITCH", F_SEMI, -24, 24, -2), PD("DECAY", F_INT, 0, 127, 61), \
     PD("SNAP", F_INT, 0, 127, 92), PD("FB", F_INT, 0, 127, 56), PD("MOD", F_INT, 0, 127, 17), \
     PD("MFRQ", F_INT, 0, 127, 112), PD("MDEC", F_INT, 0, 127, 42), PD("-", F_INT, 0, 0, 0)}, cbefm_trigger, \
-    cbefm_render}
+    cbefm_render, 0, 0, 0, cbefm_retune}
 #define DM_HHEFM_DEF {"HHEFM", 1, 0, {PD("PITCH", F_SEMI, -24, 24, -2), PD("DECAY", F_INT, 0, 127, 52), \
     PD("TREM", F_INT, 0, 127, 0), PD("TFRQ", F_INT, 0, 127, 0), PD("MOD", F_INT, 0, 127, 3), \
     PD("MFRQ", F_INT, 0, 127, 12), PD("MDEC", F_INT, 0, 127, 78), PD("FB", F_INT, 0, 127, 26)}, hhefm_trigger, \
-    hhefm_render}
+    hhefm_render, 0, 0, 0, hhefm_retune}
 #define DM_CYEFM_DEF {"CYEFM", 2, 0, {PD("PITCH", F_SEMI, -24, 24, -2), PD("DECAY", F_INT, 0, 127, 93), \
     PD("FB", F_INT, 0, 127, 22), PD("HPF", F_INT, 0, 127, 107), PD("MOD", F_INT, 0, 127, 76), \
     PD("MFRQ", F_INT, 0, 127, 88), PD("MDEC", F_INT, 0, 127, 86), PD("-", F_INT, 0, 0, 0)}, cyefm_trigger, \
-    cyefm_render}
+    cyefm_render, 0, 0, 0, cyefm_retune}

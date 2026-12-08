@@ -90,6 +90,12 @@ static void xt_trigger_m(track_t *t, dvoice_t *v, uint32_t mc)
 static void xttrx_trigger(track_t *t, dvoice_t *v) { xt_trigger_m(t, v, 0); }
 static void xctrx_trigger(track_t *t, dvoice_t *v) { xt_trigger_m(t, v, 1); }
 
+static void xt_retune(track_t *t, dvoice_t *v, uint32_t r)   /* SLIDE: the body (RAMP's Hz as hit) */
+{
+    (void)t;
+    v->ms.xt.inc0 = rt_mul(v->ms.xt.inc0, r);
+}
+
 static void xt_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
 {
     xttrx_t *x = &v->ms.xt;
@@ -137,7 +143,9 @@ static void xt_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
 
 #define DM_XTTRX_DEF {"TMTRX", 1, 0, {PD("PITCH", F_SEMI, -24, 24, 0), PD("DECAY", F_INT, 0, 127, 48), \
     PD("RAMP", F_INT, 0, 127, 48), PD("RDEC", F_INT, 0, 127, 102), PD("DAMP", F_INT, 0, 127, 64), \
-    PD("DIST", F_INT, 0, 127, 0), PD("DTYP", F_INT, 0, 127, 0), PD("-", F_INT, 0, 0, 0)}, xttrx_trigger, xt_render}
+    PD("DIST", F_INT, 0, 127, 0), PD("DTYP", F_INT, 0, 127, 0), PD("-", F_INT, 0, 0, 0)}, xttrx_trigger, xt_render, \
+    0, 0, 0, xt_retune}
 #define DM_XCTRX_DEF {"CGTRX", 1, 0, {PD("PITCH", F_SEMI, -24, 24, 11), PD("DECAY", F_INT, 0, 127, 15), \
     PD("RAMP", F_INT, 0, 127, 30), PD("RDEC", F_INT, 0, 127, 29), PD("DAMP", F_INT, 0, 127, 105), \
-    PD("DIST", F_INT, 0, 127, 127), PD("DTYP", F_INT, 0, 127, 107), PD("-", F_INT, 0, 0, 0)}, xctrx_trigger, xt_render}
+    PD("DIST", F_INT, 0, 127, 127), PD("DTYP", F_INT, 0, 127, 107), PD("-", F_INT, 0, 0, 0)}, xctrx_trigger, xt_render, \
+    0, 0, 0, xt_retune}

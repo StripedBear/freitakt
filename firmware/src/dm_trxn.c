@@ -88,10 +88,21 @@ static inline int32_t cp_clip(int32_t u)                /* u Q23 (L = 1 << 23) -
 }
 
 /* CPTRX: TUNE DECAY CLPY HARD, RATE ROOM RSIZ RTUN */
+/* the clap's high- and low-pass at tune s16 (1/16 semitones; the hit, SLIDE) and HARD ha */
+static void cptrx_tune(cptrx_t *c, int32_t s16, int32_t ha)
+{
+    static const int32_t FL[5] = {4327, 5708, 6157, 6482, 6508}, QL[5] = {560, 1040, 1660, 3000, 4620};
+    int32_t to12 = clamp(768 + s16 * 25 / 8, 0, 1524);  /* the TONE TUNE stands for, x 12 */
+    uint32_t fh = (uint32_t)(((uint64_t)(uint32_t)Q24(492.97 / 44100.0) * pow2_q16(s16)) >> 16);
+    uint32_t fl = (uint32_t)tn_tab(TN_K5, FL, 5, ha) * (58982u + (uint32_t)to12 * 8738u / 1000u);   /* Hz, Q16 */
+    tn_bq_set(&c->hp, 1, (int32_t)(fh < 4194304u ? fh : 4194304u), 131072000 / (980 + 21 * ha));
+    tn_bq_set(&c->lp, 0, (int32_t)(((uint64_t)fl * 24348u) >> 22), 65536000 / tn_tab(TN_K5, QL, 5, ha));   /* (2^30 /
+                                                         * 44100: Hz Q16 -> Q24) */
+}
+
 static void cptrx_trigger(track_t *t, dvoice_t *v)
 {
     static const int32_t TAU16[5] = {1623, 3951, 7056, 14112, 30341};      /* RICH's tau, samples x 16 */
-    static const int32_t FL[5] = {4327, 5708, 6157, 6482, 6508}, QL[5] = {560, 1040, 1660, 3000, 4620};
     static const int32_t GH[5] = {-60, -80, 0, -20, 0}, GT[5] = {-30, -30, 0, 30, 100};   /* the level, centi-dB */
     static const int32_t RL[5] = {-20000, -4500, -3550, -3200, -3100};
     const int16_t *p = &t->p[P_E0];
@@ -99,15 +110,11 @@ static void cptrx_trigger(track_t *t, dvoice_t *v)
     int32_t s = clamp(dm_tune(t), -48, 48), ha = clamp(p[3], 0, 127), ra = clamp(p[4], 0, 127);
     int32_t ro = clamp(p[5], 0, 127), rs = clamp(p[6], 0, 127), rt = clamp(p[7], 0, 127);
     int32_t to12 = clamp(768 + s * 50, 0, 1524);        /* the TONE TUNE stands for, x 12 */
-    uint32_t fh = (uint32_t)(((uint64_t)(uint32_t)Q24(492.97 / 44100.0) * pow2_q16(s * 16)) >> 16);
-    uint32_t fl = (uint32_t)tn_tab(TN_K5, FL, 5, ha) * (58982u + (uint32_t)to12 * 8738u / 1000u);   /* Hz, Q16 */
     uint32_t tau16 = (uint32_t)tn_tab(TN_K5, TAU16, 5, clamp(p[1], 0, 127));
     uint32_t gl = (uint32_t)(((uint64_t)CP_GABS * tn_db(tn_tab(TN_K5, GH, 5, ha) + tn_tab(TN_K5, GT, 5, to12 / 12))) >> 16);
     uint32_t cq = 73269u + (uint32_t)clamp(p[2], 0, 127) * 67371u / 127u;   /* c, Q16 */
     uint32_t tq = 25627u + 5284u * (uint32_t)ra;        /* T, samples Q8 */
-    tn_bq_set(&c->hp, 1, (int32_t)(fh < 4194304u ? fh : 4194304u), 131072000 / (980 + 21 * ha));
-    tn_bq_set(&c->lp, 0, (int32_t)(((uint64_t)fl * 24348u) >> 22), 65536000 / tn_tab(TN_K5, QL, 5, ha));   /* (2^30 /
-                                                         * 44100: Hz Q16 -> Q24) */
+    cptrx_tune(c, s * 16, ha);
     c->on[0] = 0;
     c->on[1] = (uint32_t)(((uint64_t)tq * 21955u + (1u << 23)) >> 24);        /* T x 0.335, 0.72 (Q16), 1 */
     c->on[2] = (uint32_t)(((uint64_t)tq * 47186u + (1u << 23)) >> 24);
@@ -128,6 +135,13 @@ static void cptrx_trigger(track_t *t, dvoice_t *v)
         c->rend = 8u * (rtau16 >> 4);
     } else
         c->rend = c->re = 0;
+}
+
+/* SLIDE: the filters follow TUNE (HARD's now; the level as hit) */
+static void cptrx_retune(track_t *t, dvoice_t *v, uint32_t r)
+{
+    (void)r;
+    cptrx_tune(&v->ms.cp, clamp(dm_tune16(t), -768, 768), clamp(t->p[P_E0 + 3], 0, 127));
 }
 
 static void cptrx_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
@@ -167,7 +181,7 @@ static void cptrx_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
 #define DM_CPTRX_DEF {"CPTRX", 1, 0, {PD("PITCH", F_SEMI, -24, 24, 10), PD("DECAY", F_INT, 0, 127, 127), \
     PD("CLPY", F_INT, 0, 127, 56), PD("HARD", F_INT, 0, 127, 7), PD("RATE", F_INT, 0, 127, 43), \
     PD("ROOM", F_INT, 0, 127, 56), PD("RSIZ", F_INT, 0, 127, 0), PD("RTUN", F_INT, 0, 127, 93)}, cptrx_trigger, \
-    cptrx_render}
+    cptrx_render, 0, 0, 0, cptrx_retune}
 
 /* ---- MATRX: white noise gated per 32-sample block (each block silent with p_off(DAMP), its level jittered ~2.3 dB:
  * the grains; gated before the filter, so the edges carry no lows) -> 4-pole high-pass (two sections at fh, Q q) ->
@@ -205,20 +219,29 @@ static inline int32_t ma_lerp(const int16_t *tb, uint32_t q)   /* q: index Q16 *
 }
 
 /* MATRX: TUNE DECAY ATT REV, DAMP RATL TONE HARD */
+static const uint8_t MA_H5[5] = {0, 32, 64, 80, 127};
+
+/* the shaker's high-pass at tune s16 (1/16 semitones; the hit, SLIDE), TONE to and HARD ha */
+static void matrx_tune(matrx_t *m, int32_t s16, int32_t to, int32_t ha)
+{
+    static const int32_t HS[5] = {51577, 60293, 65536, 66453, 69075};      /* fh x, Q16 */
+    uint32_t fh = (uint32_t)(((uint64_t)(uint32_t)Q24(3620.0 / 44100.0) * pow2_q16((to * 1548 + 500) / 1000 + s16)) >> 16);
+    uint32_t k1 = 655360000u / (uint32_t)(4700 + 68 * ha);   /* 1 / (0.47 + 0.0068 HARD), Q16 */
+    fh = (uint32_t)(((uint64_t)fh * (uint32_t)tn_tab(MA_H5, HS, 5, ha)) >> 16);
+    tn_bq_set(&m->hp, 1, (int32_t)(fh < 4181000u ? fh : 4181000u), (int32_t)(k1 * 9850u / (uint32_t)(12600 - 43 * to)));
+}
+
 static void matrx_trigger(track_t *t, dvoice_t *v)
 {
-    static const uint8_t H5[5] = {0, 32, 64, 80, 127}, D9[9] = {0, 16, 32, 48, 64, 80, 96, 112, 127};
-    static const int32_t HS[5] = {51577, 60293, 65536, 66453, 69075};      /* fh x, Q16 */
+    static const uint8_t D9[9] = {0, 16, 32, 48, 64, 80, 96, 112, 127};
     static const int32_t GT[5] = {-310, -230, 0, 280, 630}, GH[5] = {150, 70, 0, -90, -130};   /* centi-dB */
     static const int32_t PO[9] = {19661, 18350, 22938, 27525, 34079, 40632, 44564, 48497, 51118};   /* p_off, Q16 */
     const int16_t *p = &t->p[P_E0];
     matrx_t *m = &v->ms.ma;
     int32_t s = clamp(dm_tune(t), -48, 48), su = clamp(p[1], 0, 127), at = clamp(p[2], 0, 127);
     int32_t re = clamp(p[3], 0, 127), ha = clamp(p[7], 0, 127), to = clamp(p[6], 0, 127);
-    uint32_t fh = (uint32_t)(((uint64_t)(uint32_t)Q24(3620.0 / 44100.0) * pow2_q16((to * 1548 + 500) / 1000 + s * 16)) >> 16);
-    uint32_t k1 = 655360000u / (uint32_t)(4700 + 68 * ha), g;   /* 1 / (0.47 + 0.0068 HARD), Q16 */
-    fh = (uint32_t)(((uint64_t)fh * (uint32_t)tn_tab(H5, HS, 5, ha)) >> 16);
-    tn_bq_set(&m->hp, 1, (int32_t)(fh < 4181000u ? fh : 4181000u), (int32_t)(k1 * 9850u / (uint32_t)(12600 - 43 * to)));
+    uint32_t g;
+    matrx_tune(m, s * 16, to, ha);
     g = tn_db(tn_tab(TN_K5, GT, 5, to) + tn_tab(TN_K5, GH, 5, ha));
     m->g = (int32_t)(((uint64_t)MA_G30 * g) >> 16);
     m->rk = (int32_t)(((uint64_t)(MA_RK * (uint32_t)clamp(p[5], 0, 127) / 127u) * g) >> 16);
@@ -236,6 +259,14 @@ static void matrx_trigger(track_t *t, dvoice_t *v)
     m->lp = 0;
     m->gv = mulq15(vel_gain(v), VOICE_FS);              /* as dm_put, in one rounded product: a quiet voice's last
                                                          * bits (truncated, a bias following the grains) stay out */
+}
+
+/* SLIDE: the high-pass follows TUNE (TONE's and HARD's now; the level as hit) */
+static void matrx_retune(track_t *t, dvoice_t *v, uint32_t r)
+{
+    const int16_t *p = &t->p[P_E0];
+    (void)r;
+    matrx_tune(&v->ms.ma, clamp(dm_tune16(t), -768, 768), clamp(p[6], 0, 127), clamp(p[7], 0, 127));
 }
 
 static void matrx_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
@@ -295,4 +326,4 @@ static void matrx_render(track_t *t, dvoice_t *v, int32_t *out, uint32_t n)
 #define DM_MATRX_DEF {"SHTRX", 1, 0, {PD("PITCH", F_SEMI, -24, 24, 0), PD("DECAY", F_INT, 0, 127, 64), \
     PD("ATT", F_INT, 0, 127, 0), PD("REV", F_INT, 0, 127, 0), PD("DAMP", F_INT, 0, 127, 0), \
     PD("RATL", F_INT, 0, 127, 0), PD("TONE", F_INT, 0, 127, 64), PD("HARD", F_INT, 0, 127, 64)}, matrx_trigger, \
-    matrx_render}
+    matrx_render, 0, 0, 0, matrx_retune}
