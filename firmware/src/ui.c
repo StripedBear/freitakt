@@ -155,7 +155,7 @@ static void hot_touch(uint32_t c)
 /* the knob popup (FREITAKT redesign, rule 5; it replaces ZOOM): a parameter knob turned on a LIST page, TRACKS (LEVEL
  * LEN PAN) or HOME (BPM SWING): the screen cleared to the parameter's name and value, large (ui_draw.c draw_kpop),
  * until HOT_MS after the last turn; then the screen under it whole, once. A session is one knob's turns on one thing
- * (a parameter, MODEL, a held step's lock or its PROB RATCH ACC NUDGE): what it was before the first turn is kept here
+ * (a parameter, MODEL, a held step's lock or its PROB RATCH SLIDE NUDGE): what it was before the first turn is kept here
  * (kp_snap), and OCT- while the popup is up puts it back (kp_undo, ui_input.c) instead of its own job */
 enum { KP_NONE, KP_PAR, KP_MODEL, KP_LOCK, KP_STEP, KP_NOTE };
 static struct {
@@ -776,7 +776,7 @@ static int lock_page(void) { return page_steps(); }
 static uint32_t lock_step(void);
 static uint32_t held_step(void);
 /* a step held on a page whose white keys are the steps (TRACKS unarmed, STEP, PATTERN, MOTION; owner
- * 2026-11-01): KNOB 1-4 are its PROB RATCH ACC NUDGE (ui_input.c step_edit), the page's own knobs rest; not where
+ * 2026-11-01): KNOB 1-4 are its PROB RATCH SLIDE NUDGE (ui_input.c step_edit), the page's own knobs rest; not where
  * the held step takes locks (page_steps: lock_step) */
 static int step_edit_page(void) { return seq_keys() && lock_step() >= NSTEP; }   /* HOME TRACKS SOUND
                                                                                                 * FX LFO COMP */

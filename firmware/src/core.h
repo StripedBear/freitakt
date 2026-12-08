@@ -151,7 +151,9 @@ typedef struct {                 /* one sequencer step (4 B, stored as is); all 
     uint8_t on : 1, acc : 1;     /* hit; accent (velocity 127, else 96) */
     uint8_t slide : 1, tie : 1;  /* ACID: glide into the next note / hold the sounding note through this step */
     uint8_t rat : 2;             /* RATCH: hits - 1 (0..3) */
-    uint8_t : 2;
+    uint8_t psl : 1;             /* SLIDE (FREITAKT 2.0): the step's locks glide to the next ON step's over the
+                                  * step (seq.c pslide_*); the bit was padding, 0 in older projects */
+    uint8_t : 1;
     uint8_t cond;                /* PROB: 0 = 100 %, 1..20 = 0..95 %, 21 = 1-SHOT, 22..56 = A/B (params.c cond_*) */
     int8_t nt;                   /* NOTE - 60 (C4 = 0): a drum's transpose, ACID's note (NT_MIN..NT_MAX) */
     union {                      /* MICRO (spec 2026-10-31 §1): the hit moved by micro / 100 of a step, -50..+50 (seq.c

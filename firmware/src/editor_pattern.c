@@ -96,7 +96,7 @@ static uint32_t ed_pattern_push(uint32_t budget)
 static void edp_step(const step_t *s)           /* a step on the wire: flags, cond, note */
 {
     ed_b((uint32_t)s->on | (uint32_t)s->acc << 1 | (uint32_t)s->slide << 2 | (uint32_t)s->tie << 3 |
-         (uint32_t)s->rat << ED_STEP_RAT_SHIFT);
+         (uint32_t)s->rat << ED_STEP_RAT_SHIFT | (s->psl ? ED_STEP_PSL : 0u));
     ed_b(s->cond < COND_MAX ? s->cond : COND_MAX);
     ed_b((uint32_t)(clamp(s->nt, NT_MIN, NT_MAX) + (int32_t)ED_NT_OFFSET));
 }
@@ -314,12 +314,13 @@ static int edp_steps_set(uint32_t cmd, const uint8_t *a, uint32_t n)
             x.slide = w[0] & ED_STEP_SLIDE ? 1u : 0u;
             x.tie = w[0] & ED_STEP_TIE ? 1u : 0u;
             x.rat = (w[0] >> ED_STEP_RAT_SHIFT) & 3u;
+            x.psl = w[0] & ED_STEP_PSL ? 1u : 0u;
             x.cond = (uint8_t)(w[1] < COND_MAX ? w[1] : COND_MAX);
             x.nt = (int8_t)clamp((int32_t)w[2] - (int32_t)ED_NT_OFFSET, NT_MIN, NT_MAX);
             if (mic)                             /* NUDGE sent; else the device's kept (an empty step: 0) */
                 x.micro = (int8_t)clamp((int32_t)a[ED_LEN_STEPS_SET_MIN + 3u * cnt + i] - (int32_t)ED_MICRO_OFFSET,
                                         -MICRO_MAX, MICRO_MAX);
-            else if (x.on | x.acc | x.slide | x.tie | x.rat | x.cond | x.nt)
+            else if (x.on | x.acc | x.slide | x.tie | x.rat | x.psl | x.cond | x.nt)
                 x.micro = trk[k].step[first + i].micro;
             trk[k].step[first + i] = x;
         }

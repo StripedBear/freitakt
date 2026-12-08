@@ -649,7 +649,7 @@ export class MockDevice {
         }
         const t = this.tracks[a.track];
         a.steps.forEach((x, i) => { // NUDGE sent, or the device's kept (a step written empty: 0, as a tap off leaves it)
-          const s = { flags: x.flags & 0x3f, cond: Math.min(x.cond, this.d.consts.COND_MAX),
+          const s = { flags: x.flags & 0x7f, cond: Math.min(x.cond, this.d.consts.COND_MAX),
             note: Math.max(this.d.consts.NT_MIN, Math.min(this.d.consts.NT_MAX, x.note - STEP.NT_OFFSET)) + STEP.NT_OFFSET };
           const empty = !s.flags && !s.cond && s.note === STEP.NT_OFFSET;
           s.micro = sent ? Math.max(-STEP.MICRO_MAX, Math.min(STEP.MICRO_MAX, x.micro)) : empty ? 0 : (t.steps[a.first + i].micro | 0);

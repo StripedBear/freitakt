@@ -62,7 +62,7 @@ export const ID = { MODEL: 0, ITYPE: 53, SYNC: 12 };
 export const GR = { LFO: 8 }; // PAGES graph: LFO 1/3 (its wave; one LFO on the FM-1)
 export const DF = { SPLIT: 0x01, ORDER: 0x02, LOCK: 0x04, RO: 0x08, CONTEXT: 0x10 };
 export const SF = { RESTORING: 0x01, NOFLASH: 0x04 }; // 0x02 reserved (was SONG)
-export const STEP = { ON: 0x01, ACC: 0x02, SLIDE: 0x04, TIE: 0x08, RAT_SHIFT: 4, NT_OFFSET: 60, MICRO_OFFSET: 64, MICRO_MAX: 50 };
+export const STEP = { ON: 0x01, ACC: 0x02, SLIDE: 0x04, TIE: 0x08, PSL: 0x40, RAT_SHIFT: 4, NT_OFFSET: 60, MICRO_OFFSET: 64, MICRO_MAX: 50 };
 export const CUE = { SLOT: 0, VAR: 1 };
 export const LK = { SET: 0, CLEAR: 1, CLEAR_STEP: 2, CLEAR_TRACK: 3, MOTION: 1, LOCK: 2 };
 export const RS = { BEGIN: 0, DATA: 1, COMMIT: 2, ABORT: 3 };
@@ -600,7 +600,7 @@ export function decodeProject(b) {
     LAYOUT.xp5Def.forEach((d, j) => p.push(d + v.getInt8(L.xp5 + LAYOUT.xp5Def.length * k + j))); // .. xp5
     for (let i = 0; i < LAYOUT.nstep; i++) {
       const s = o + L.trkStep + 4 * i;
-      steps.push({ flags: b[s] & 0x3f, cond: b[s + 1], note: v.getInt8(s + 2) + STEP.NT_OFFSET,
+      steps.push({ flags: b[s] & 0x7f, cond: b[s + 1], note: v.getInt8(s + 2) + STEP.NT_OFFSET,
         micro: Math.max(-STEP.MICRO_MAX, Math.min(STEP.MICRO_MAX, v.getInt8(s + 3))) });
     }
     tracks.push({ p, steps, pre: v.getUint16(L.pre + 2 * k, true), preEd: b[L.pre_ed + k] });
@@ -634,7 +634,7 @@ export function encodeProject(p) {
     for (let i = 0; i < LAYOUT.pStored; i++) v.setInt16(o + 2 * recP(i), t.p[i], true);
     t.steps.forEach((s, i) => {
       const q = o + L.trkStep + 4 * i;
-      b[q] = s.flags & 0x3f;
+      b[q] = s.flags & 0x7f; // bit 6: the parameter SLIDE (core.h step_t psl)
       b[q + 1] = s.cond;
       v.setInt8(q + 2, s.note - STEP.NT_OFFSET);
       v.setInt8(q + 3, microOf(s));
@@ -709,7 +709,7 @@ export function decodeVars(b) {
         if (b[t + 4 + (i >> 3)] >> (i & 7) & 1) {
           const mb = q < o + n ? b[q] >> 6 & 1 : 0; // flags bit 6: a micro byte follows (NUDGE)
           if (q + 3 + mb > o + n) throw new Error("variations: malformed");
-          row.push({ flags: b[q] & 0x3f, cond: b[q + 1], note: v.getInt8(q + 2) + STEP.NT_OFFSET,
+          row.push({ flags: b[q] & 0x3f | (b[q] & 0x80 ? STEP.PSL : 0), cond: b[q + 1], note: v.getInt8(q + 2) + STEP.NT_OFFSET,
             micro: mb ? Math.max(-STEP.MICRO_MAX, Math.min(STEP.MICRO_MAX, v.getInt8(q + 3))) : 0 });
           q += 3 + mb;
         } else row.push(emptyStep());
@@ -736,7 +736,7 @@ export function encodeVars({ slot, entries }) {
         if (!stepIsSet(s)) return;
         map[i >> 3] |= 1 << (i & 7);
         const m = microOf(s); // varpack.c var_enc: flags bit 6 and the micro byte, only for a nudged step
-        tail.push(s.flags & 0x3f | (m ? 0x40 : 0), s.cond, (s.note - STEP.NT_OFFSET) & 255, ...(m ? [m & 255] : []));
+        tail.push(s.flags & 0x3f | (m ? 0x40 : 0) | (s.flags & STEP.PSL ? 0x80 : 0), s.cond, (s.note - STEP.NT_OFFSET) & 255, ...(m ? [m & 255] : []));
       });
       body.push(...map);
     }

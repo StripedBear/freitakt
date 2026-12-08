@@ -1041,8 +1041,8 @@ static void draw_home(void)
     }
 }
 
-/* a step held on a steps page (step_edit_page): KNOB 1 PROB, 2 RATCH, 3 ACC, 4 NUDGE (step_edit); 1: drawn */
-static const char *const STEP_FIELD[4] = {"PROB", "RATCH", "ACC", "NUDGE"};
+/* a step held on a steps page (step_edit_page): KNOB 1 PROB, 2 RATCH, 3 SLIDE, 4 NUDGE (step_edit); 1: drawn */
+static const char *const STEP_FIELD[4] = {"PROB", "RATCH", "SLIDE", "NUDGE"};
 static void step_field_text(uint32_t c, const step_t *st, char *val)   /* field c of st as shown (12 bytes) */
 {
     if (c == 0u) {
@@ -1050,7 +1050,7 @@ static void step_field_text(uint32_t c, const step_t *st, char *val)   /* field 
     } else if (c == 1u) {
         fmt_int(val, (int32_t)st->rat + 1);
     } else if (c == 2u) {
-        str_cpy(val, st->acc ? "ON" : "OFF", 12);
+        str_cpy(val, st->psl ? "ON" : "OFF", 12);
     } else {
         val[0] = st->micro > 0 ? '+' : 0;             /* -50 .. +50 */
         val[1] = 0;
@@ -1085,7 +1085,7 @@ static void draw_columns(void)
         draw_tracks();
         return;
     }
-    if (held_step_columns())                          /* a step held on a steps page: its PROB RATCH ACC NUDGE */
+    if (held_step_columns())                          /* a step held on a steps page: its PROB RATCH SLIDE NUDGE */
         return;
     for (c = 0; c < 4u; c++) {
         int16_t *vp;
@@ -1168,7 +1168,7 @@ static void kp_text(char *l, char *v, const char **unit)
             str_cpy(l, "NOTE", 16);
         }
         note_name(c ? t->step[kp.st % NSTEP].nt : t->key_nt, v);
-    } else if (kp.kind == KP_STEP) {                   /* a held step's PROB RATCH ACC NUDGE */
+    } else if (kp.kind == KP_STEP) {                   /* a held step's PROB RATCH SLIDE NUDGE */
         str_cpy(l, STEP_FIELD[kp.id & 3u], 16);
         step_field_text(kp.id & 3u, &t->step[kp.st % NSTEP], v);
     } else if (kp.kind == KP_MODEL || (kp.kind == KP_LOCK && kp.id == P_MODEL)) {   /* MODEL, a machine lock */

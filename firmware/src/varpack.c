@@ -9,7 +9,7 @@
  * The bank's d: variations 2..8 in order, each an entry: u16 n (little endian; 0 = empty, never used: 2 B), then n
  * bytes: per track LEN DIV SWG and a 0 (once Grids' SRC; a byte each), its 64-bit step map (8 B, little endian, bit i = step i set: any
  * field not 0), then 3 B per set step in step order: flags (on | acc << 1 | slide << 2 | tie << 3 | rat << 4 | a micro
- * follows << 6), cond, nt, and the step's MICRO (int8) when bit 6 is set (micro != 0 only: spec 2026-10-31 §1; banks
+ * follows << 6 | SLIDE psl << 7, FREITAKT 2.0), cond, nt, and the step's MICRO (int8) when bit 6 is set (micro != 0 only: spec 2026-10-31 §1; banks
  * from before never set it). n = 72 (NTRK x VAR_TRK) + 3 x the set steps + the nudged ones (a used variation keeps its timing even with
  * no step set). */
 #define VAR_N 8u                                /* variations a slot: 1 (the record's steps) + 7 in the bank */
@@ -27,7 +27,7 @@ _Static_assert(sizeof(var_bank_t) == VAR_BYTES && VAR_BYTES <= 3584u, "variation
 _Static_assert(NSTEP == 64 && NTRK == 6, "variation entries: a 64-bit step map, 6 tracks");
 #define VAR_CAP (VAR_BYTES - 8u)
 
-static int var_set(const step_t *s) { return (s->on | s->acc | s->slide | s->tie | s->rat | s->cond | s->nt | s->micro) != 0; }
+static int var_set(const step_t *s) { return (s->on | s->acc | s->slide | s->tie | s->rat | s->psl | s->cond | s->nt | s->micro) != 0; }
 
 static void var_empty(var_bank_t *b, uint32_t slot)   /* 7 empty entries (14 B), the rest 0 */
 {
@@ -100,7 +100,7 @@ static int var_enc(uint8_t *d, int cmp, const step_t *const st[NTRK], const int1
             const step_t *s = &st[k][i];
             if (!var_set(s))
                 continue;
-            VAR_PUT(s->on | s->acc << 1 | s->slide << 2 | s->tie << 3 | s->rat << 4 | (s->micro != 0) << 6);
+            VAR_PUT(s->on | s->acc << 1 | s->slide << 2 | s->tie << 3 | s->rat << 4 | (s->micro != 0) << 6 | s->psl << 7);
             VAR_PUT(s->cond);
             VAR_PUT(s->nt);
             if (s->micro)
@@ -176,6 +176,7 @@ static int var_get(const var_bank_t *b, uint32_t v, step_t *const st[NTRK], int1
             s->slide = (f >> 2) & 1u;
             s->tie = (f >> 3) & 1u;
             s->rat = (f >> 4) & 3u;
+            s->psl = (f >> 7) & 1u;                 /* SLIDE (FREITAKT 2.0; 0 in older banks) */
             s->cond = (uint8_t)(b->d[q + 1u] < COND_MAX ? b->d[q + 1u] : COND_MAX);
             s->nt = (int8_t)clamp((int8_t)b->d[q + 2u], NT_MIN, NT_MAX);
             if (mb)

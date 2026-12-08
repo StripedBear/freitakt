@@ -75,7 +75,7 @@ FIT-деления для полиритмов. Ещё есть общая дл�
 <kbd class="k">KNOB 2</kbd> — NOTE трека, <kbd class="k">KNOB 3</kbd> — PITCH; DECAY — на странице <kbd>ENV</kbd>. Быстрее: крутите <kbd class="k">PRESETS</kbd>, каждый щелчок — новый пресет.</li>
 <li><b>Настройте шаг.</b> Вернитесь на <kbd>SEQ</kbd>, держите белую клавишу шага и крутите ручки:
 <kbd class="k">KNOB 1</kbd> PROB (вероятность или условие), <kbd class="k">KNOB 2</kbd> RATCH (рэтчет 1–4),
-<kbd class="k">KNOB 3</kbd> ACC (акцент), <kbd class="k">KNOB 4</kbd> NUDGE (сдвиг во времени).
+<kbd class="k">KNOB 3</kbd> SLIDE (скольжение локов), <kbd class="k">KNOB 4</kbd> NUDGE (сдвиг во времени).
 Акцент также ставится через <kbd>OCT+</kbd> + шаг. Ноту шага задаёт <kbd class="k">ALGORITHM</kbd> (KEYS выключен).</li>
 <li><b>Темп и свинг.</b> <kbd>HOME</kbd> переключает на экран HOME: <kbd class="k">KNOB 1</kbd> — BPM, <kbd class="k">KNOB 2</kbd> — общий свинг.</li>
 <li><b>Сохраните.</b> Остановите воспроизведение, тапните <kbd>SAVE</kbd> (страница <code>PROJECT 1/3</code>),
@@ -377,7 +377,7 @@ LOAD с несохранёнными правками спрашивает <code
 <table><thead><tr><th>Удержанный шаг + ручка (PATTERN, TRACKS)</th><th>Значения</th></tr></thead><tbody>
 <tr><td><kbd class="k">KNOB 1</kbd> PROB</td><td>0 %, 5–100 % шагом 5 %, 1-SHOT (один раз после PLAY), условия A/B: 1/2 … 8/8 (сыграть в A-м из каждых B проходов), FILL, !FILL</td></tr>
 <tr><td><kbd class="k">KNOB 2</kbd> RATCH</td><td>1–4 удара на шаг</td></tr>
-<tr><td><kbd class="k">KNOB 3</kbd> ACC</td><td>Вправо — акцент, влево — без акцента (громкость 127 вместо 96)</td></tr>
+<tr><td><kbd class="k">KNOB 3</kbd> SLIDE</td><td>Вправо — включить, влево — выключить. Локи шага плавно перетекают за время шага к значениям следующего включённого шага (к его локам, а если их нет — к значениям ручек), как parameter slide у Elektron. Скользят только плавные параметры, не списки и не переключатели. Акцент ставится через <kbd>OCT+</kbd> + шаг</td></tr>
 <tr><td><kbd class="k">KNOB 4</kbd> NUDGE</td><td>−50…+50 сотых шага: раньше / позже</td></tr>
 <tr><td><kbd class="k">ALGORITHM</kbd> NOTE (KEYS выключен)</td><td>Нота шага, C-1…G9; все удержанные шаги получают одну ноту (как trig note в Model:Cycles).
 Окно: <code>STEP 5 NOTE C#4</code> или <code>3 STEPS NOTE C#4</code>, инверсно; <kbd>OCT-</kbd> возвращает ноты всех шагов</td></tr>

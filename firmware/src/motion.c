@@ -28,6 +28,22 @@ static struct {
     uint8_t lfull;                   /* a lock found the bank full (the UI says so) */
 } mo;
 
+/* SLIDE (FREITAKT 2.0, Elektron's parameter slide): a step with psl on glides its locked knobs over its length from its
+ * own lock to the next ON step's value for that knob (its lock, else the knob's own value under the lock); set where
+ * the step's locks apply (motion_step), played by seq.c seq_tick (motion_slide), dropped when the locks let go. Only
+ * a continuous knob slides (not MODEL, a list, a switch, a slot or a destination) */
+#define PSL_MAX 8u
+static struct {
+    uint8_t n;                       /* its slides now (0: none) */
+    uint8_t id[PSL_MAX];
+    int16_t a[PSL_MAX], b[PSL_MAX];  /* from (the lock), to */
+} psl[NTRK];
+static int psl_fmt(uint32_t f)       /* 1: a knob of this format glides */
+{
+    return f != F_ENUM && f != F_ONOFF && f != F_SLOT && f != F_LDEST && f != F_OCT && f != F_MLEN && f != F_STEPS &&
+           f != F_NOTE && f != F_LRATE1 && f != F_LRATE2;
+}
+
 /* the knobs motion records: the sound and ARP / RTRG (not the model, mute, choke, note, routing, timing, the LFOs' shapes); an LFO's
  * RATE and MORPH, a DEST slot's DEPTH (not its SRC / DEST: routing) */
 static int motion_param(uint32_t id)
@@ -111,6 +127,7 @@ static int lock_release(uint32_t k)
 static void motion_begin(void)                    /* seq_start: the base of every track */
 {
     uint32_t k;
+    memset(psl, 0, sizeof psl);                    /* (SLIDE: none) */
     for (k = 0; k < NTRK; k++) {
         lock_release(k);                           /* (a restart while playing) */
         motion_restore(k);
@@ -120,6 +137,7 @@ static void motion_begin(void)                    /* seq_start: the base of ever
 static void motion_end(void)                      /* seq_stop: the patch back */
 {
     uint32_t k;
+    memset(psl, 0, sizeof psl);                    /* (SLIDE: none) */
     for (k = 0; k < NTRK; k++) {
         lock_release(k);
         motion_restore(k);
@@ -135,11 +153,36 @@ static void motion_end(void)                      /* seq_stop: the patch back */
 #define MS_MOT 2u
 #define MS_LOCK 4u
 #define MS_ALL 7u
+static int lock_get(uint32_t k, uint32_t s, uint32_t id, int16_t *v);
+static uint32_t psl_next(const track_t *t, uint32_t s)   /* the ON step after s within LEN (s itself: no other) */
+{
+    uint32_t len = (uint32_t)clamp(t->p[P_SLEN], 1, NSTEP), j, n;
+    for (j = 1; j <= len; j++) {
+        n = (s + j) % len;
+        if (t->step[n].on)
+            return n;
+    }
+    return s;
+}
+static void psl_add(track_t *t, uint32_t s, uint32_t id, int16_t from)   /* SLIDE: knob id glides from its lock */
+{
+    uint32_t k = (uint32_t)(t - trk), ns = psl_next(t, s), j = psl[k].n;
+    int16_t v, to;
+    to = lock_get(k, ns, id, &v) ? (int16_t)knob_in(track_desc(t, id), v) : mo.under[k][id];
+    if (ns == s || to == from)
+        return;                                     /* (nothing to glide to) */
+    psl[k].id[j] = (uint8_t)id;
+    psl[k].a[j] = from;
+    psl[k].b[j] = to;
+    psl[k].n = (uint8_t)(j + 1u);
+}
 static __attribute__((noinline)) void motion_step(track_t *t, uint32_t s, uint32_t what)
 {
     uint32_t k = (uint32_t)(t - trk), i, at = k << 6 | s, moved, play;
     const lk_bank_t *m = &mo.b;
     int on;
+    if (what & MS_REL)
+        psl[k].n = 0;                               /* (SLIDE: the last step's glide ends with its locks) */
     moved = what & MS_REL ? (uint32_t)lock_release(k) : 0u;
     play = (m->on >> k) & 1u;
     if (play && (what & MS_MOT)) {
@@ -176,10 +219,34 @@ static __attribute__((noinline)) void motion_step(track_t *t, uint32_t s, uint32
         *slot = (int16_t)knob_in(d, m->val[i]);    /* (presets.c: a SLOT's KEY note from before SLOT kept: it plays
                                                      * as it was recorded) */
         moved = 1;
+        if (lock && t->step[s].psl && psl[k].n < PSL_MAX && psl_fmt(d->fmt))
+            psl_add(t, s, id, *slot);
     }
 done:
     if (moved && t->lnum && song.lfo_in) {         /* an LFO holds a knob this block: its copy from the new value, */
         lfo_restore_track(t);                       /* so this step's hit reads it (as lfo_hit does) */
+        lfo_track(t, 0);
+    }
+}
+
+/* SLIDE: t pos samples into its step cur long: its sliding knobs at their share of the way (the ISR, per block) */
+static __attribute__((noinline)) void motion_slide(track_t *t, uint32_t pos, uint32_t cur)
+{
+    uint32_t k = (uint32_t)(t - trk), j, moved = 0;
+    int32_t f;
+    if (!cur)
+        return;
+    f = (int32_t)(pos >= cur ? 1024u : (uint32_t)(((uint64_t)pos << 10) / cur));   /* Q10 */
+    for (j = 0; j < psl[k].n; j++) {
+        int16_t *slot = motion_slot(t, psl[k].id[j]);
+        int16_t v = (int16_t)(psl[k].a[j] + (((int32_t)psl[k].b[j] - psl[k].a[j]) * f >> 10));
+        if (*slot != v) {
+            *slot = v;
+            moved = 1;
+        }
+    }
+    if (moved && t->lnum && song.lfo_in) {          /* (as motion_step: an LFO's copy from the new value) */
+        lfo_restore_track(t);
         lfo_track(t, 0);
     }
 }

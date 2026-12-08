@@ -1415,6 +1415,8 @@ static void seq_tick(track_t *t, uint32_t n)
         if (t->seq_pos < cur_len && t->seq_pos != 0x7FFFFFFFu + n) {
             if (t->seq_pos >= cur_len / 2u && !(t->mic & MIC_EARLY))
                 mic_early(t, cur_len);              /* MICRO: the next step's early hit (-50: halfway) */
+            if (psl[t - trk].n && !(t->mic & MIC_EARLY))
+                motion_slide(t, t->seq_pos, cur_len);   /* SLIDE: the step's locks on their way (motion.c) */
             break;
         }
         if (t->seq_pos >= 0x7FFFFFFFu) {            /* PLAY: step 0 (its remainder 0); following a clock, the advance

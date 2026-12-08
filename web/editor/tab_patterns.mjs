@@ -631,7 +631,7 @@ export function mountPatterns(el, ctx) {
     const chk = (f, bit, label, title = "") => `<label${title ? ` title="${title}"` : ""}><input type="checkbox" data-f="${f}"${x.flags & bit ? " checked" : ""}${dis}> ${label}</label>`;
     box.classList.toggle("pt-ro", ro);
     box.innerHTML = `<h4><span>TRACK ${t + 1} · STEP ${i + 1}</span><span>${esc(vName(m.view))}</span></h4><div class="in">
-      <div class="pt-chk">${chk("on", STEP.ON, "ON")}${chk("acc", STEP.ACC, "ACC")}${chk("slide", STEP.SLIDE, "SLIDE", "ACID")}${chk("tie", STEP.TIE, "TIE", "ACID")}</div>
+      <div class="pt-chk">${chk("on", STEP.ON, "ON")}${chk("acc", STEP.ACC, "ACC")}${chk("slide", STEP.SLIDE, "SLIDE", "ACID")}${chk("tie", STEP.TIE, "TIE", "ACID")}${chk("psl", STEP.PSL, "SLD", "parameter slide: the locks glide to the next step")}</div>
       <div class="pt-f"><span>NOTE</span><input type="range" min="0" max="127" value="${x.note}" data-f="note" aria-label="NOTE"${dis}><b>${esc(noteName(x.note))}</b></div>
       <div class="pt-f"><span>PROB</span><select data-f="cond" aria-label="PROB"${dis}>${CONDS.map((c) =>
         `<option value="${c.code}"${c.code === x.cond ? " selected" : ""}>${esc(c.name)}</option>`).join("")}</select><span></span></div>
@@ -803,7 +803,7 @@ export function mountPatterns(el, ctx) {
     const f = e.target.dataset.f, { track: t, step: i } = m.sel;
     if (f) {
       const x = m.tracks[t].steps[i], v = e.target.type === "checkbox" ? e.target.checked : Number(e.target.value);
-      const bit = { on: STEP.ON, acc: STEP.ACC, slide: STEP.SLIDE, tie: STEP.TIE }[f];
+      const bit = { on: STEP.ON, acc: STEP.ACC, slide: STEP.SLIDE, tie: STEP.TIE, psl: STEP.PSL }[f];
       const patch = bit ? { flags: v ? x.flags | bit : x.flags & ~bit } : f === "ratch" ? { flags: withRatch(x, v).flags } : { [f]: v };
       await m.setStep(t, i, patch);
       drawCell({ track: t, step: i });

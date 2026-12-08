@@ -399,10 +399,11 @@ static int32_t knob_turn(uint32_t role, const param_desc_t *d, int32_t v, int32_
     return param_turn(d, v, accel(role, s, d->fmt == F_ENUM ? 0 : d->max - d->min));
 }
 
-/* a step key held + KNOB 1: its PROB, KNOB 2: its RATCH, KNOB 3: its accent (a detent right ACC on, left off),
+/* a step key held + KNOB 1: its PROB, KNOB 2: its RATCH, KNOB 3: its SLIDE (a detent right on, left off; FREITAKT
+ * 2.0: the accent is OCT+ and the key's),
  * KNOB 4: its MICRO (-50 .. +50, spec 2026-10-31 §1), from the first detent (the press changed nothing). An edit is no
  * tap: the keys down let go toggle nothing. An off step's first edit turns it on (step_hold_on, as the hold itself:
- * KNOB 3 right at once = on accented). A held key outside LEN takes the turn and does nothing, as does any while the
+ * KNOB 3 right at once = on sliding). A held key outside LEN takes the turn and does nothing, as does any while the
  * web editor restores (RESTORING: ui_locked) */
 static int step_edit(uint32_t knob, int32_t steps)
 {
@@ -419,7 +420,7 @@ static int step_edit(uint32_t knob, int32_t steps)
     s = &TSEL->step[ui.step_si[k]];
     step_hold_on(k);
     if (knob == 2u) {
-        s->acc = steps > 0;                           /* (absolute: a fast turn's detents never flicker it) */
+        s->psl = steps > 0;                           /* SLIDE (absolute: a fast turn's detents never flicker it) */
         return 1;
     }
     if (knob == 3u) {

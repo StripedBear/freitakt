@@ -130,6 +130,7 @@ enum { ED_SC_TRACK, ED_SC_GLOBAL, ED_SC_MODEL };      /* DESC / GET / SET / TEXT
 #define ED_STEP_ACC 0x02u
 #define ED_STEP_SLIDE 0x04u
 #define ED_STEP_TIE 0x08u
+#define ED_STEP_PSL 0x40u           /* the step's parameter SLIDE (step_t psl) */
 #define ED_STEP_RAT_SHIFT 4u        /* bits 4..5: RATCH hits - 1 */
 #define ED_NT_OFFSET 60u
 #define ED_MICRO_OFFSET 64u         /* NUDGE on the wire: micro + 64 (-50..+50: 14..114), after the steps */

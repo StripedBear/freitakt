@@ -78,7 +78,7 @@ You can do the same directly on TRACKS as long as no track is armed for recordin
 <kbd class="k">KNOB 2</kbd> is the track NOTE, <kbd class="k">KNOB 3</kbd> is PITCH; DECAY is on the <kbd>ENV</kbd> page. Quicker: turn <kbd class="k">PRESETS</kbd>, each click is a new preset.</li>
 <li><b>Set up a step.</b> Go back to <kbd>SEQ</kbd>, hold a step's white key and turn the knobs:
 <kbd class="k">KNOB 1</kbd> PROB (probability or condition), <kbd class="k">KNOB 2</kbd> RATCH (ratchet 1–4),
-<kbd class="k">KNOB 3</kbd> ACC (accent), <kbd class="k">KNOB 4</kbd> NUDGE (micro-timing shift).
+<kbd class="k">KNOB 3</kbd> SLIDE (parameter slide), <kbd class="k">KNOB 4</kbd> NUDGE (micro-timing shift).
 An accent can also be set with <kbd>OCT+</kbd> + step. The step's note is set with <kbd class="k">ALGORITHM</kbd> (KEYS off).</li>
 <li><b>Tempo and swing.</b> <kbd>HOME</kbd> switches to the HOME screen: <kbd class="k">KNOB 1</kbd> is BPM, <kbd class="k">KNOB 2</kbd> the global swing.</li>
 <li><b>Save.</b> Stop playback, tap <kbd>SAVE</kbd> (the <code>PROJECT 1/3</code> page),
@@ -378,7 +378,7 @@ and when stopped the last selected bank is shown.</li>
 <table><thead><tr><th>Held step + knob (PATTERN, TRACKS)</th><th>Values</th></tr></thead><tbody>
 <tr><td><kbd class="k">KNOB 1</kbd> PROB</td><td>0 %, 5–100 % in steps of 5 %, 1-SHOT (once after PLAY), A/B conditions: 1/2 … 8/8 (play on pass A of every B passes), FILL, !FILL</td></tr>
 <tr><td><kbd class="k">KNOB 2</kbd> RATCH</td><td>1–4 hits per step</td></tr>
-<tr><td><kbd class="k">KNOB 3</kbd> ACC</td><td>Right: accent, left: no accent (velocity 127 instead of 96)</td></tr>
+<tr><td><kbd class="k">KNOB 3</kbd> SLIDE</td><td>Right: on, left: off. Over the step its locks glide to the next ON step's values (its locks, else the knobs' own), like Elektron's parameter slide. Only continuous parameters slide, not lists or switches. Accent is <kbd>OCT+</kbd> + the step</td></tr>
 <tr><td><kbd class="k">KNOB 4</kbd> NUDGE</td><td>−50…+50 hundredths of a step: earlier / later</td></tr>
 <tr><td><kbd class="k">ALGORITHM</kbd> NOTE (KEYS off)</td><td>The step's note, C-1…G9; all held steps get the same note (like the trig note on the Model:Cycles).
 Popup: <code>STEP 5 NOTE C#4</code> or <code>3 STEPS NOTE C#4</code>, inverted; <kbd>OCT-</kbd> restores the notes of all the steps</td></tr>
