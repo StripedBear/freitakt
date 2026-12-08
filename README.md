@@ -2,7 +2,15 @@
 
 [![License: GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-blue.svg)](LICENSE)
 
-**FREITAKT** is alternative firmware for the **M-VAVE FM-1** pocket synth, with a workflow in the style of Elektron Model:Cycles: free polymeter and polyrhythm, parameter and machine locks, per-track Arp/Retrig and a minimal orange UI.
+**FREITAKT** turns the **M-VAVE FM-1** pocket synth into a groovebox you can *play*, built around the Elektron
+Model:Cycles workflow:
+
+- **Scenes A/B with a crossfader**: store two sounds of the whole groove and morph between them with one knob.
+- **Parameter slides**: a step's locks glide into the next step; notes and pitch glide too, on every machine.
+- **Parameter and machine locks**: any knob, or a different machine, on any step.
+- **Free polymeter**: every track its own length, FIT divisions (5:4, 7:8 …) and a Master Length up to 1024 steps.
+- **CHORD machine**, per-step **note length**, live **Arp / Retrig**, 4 patterns × 8 variations with chains.
+- A minimal orange UI with big full-screen popups.
 
 ![FREITAKT screens: splash, BPM, sound page, tracks, note, ARP, presets, project, envelope, pitch](docs/img/screens.png)
 
@@ -23,6 +31,8 @@
 | Polymeter | per-track length | + **FIT** divisions (5:4, 7:8 …) and **Master Length** (up to 1024 steps) |
 | Parameter Lock | yes | yes, on any screen with SEL unlit |
 | Machine Lock | no | **yes** (hold a step and turn MODEL) |
+| Scenes | no | **A/B + crossfader** (FX + OCT+ / FX + REC, FX + ALGORITHM) |
+| Parameter slide | no | **yes** (hold a step, KNOB 3): locks, notes and pitch glide to the next step |
 | Step note | only from keys | **NOTE** knob with names (C#4) + separate **PITCH** |
 | Note length | only ACID's TIE steps | **NLEN** (Model:Cycles' LEN): 1…64 steps or INF, per track and per step lock, ACID / SAMPL (SUS) / CHORD; live recording keeps the held length |
 | Arp / Retrig | no | **OFF / RTRG / ARP1 / ARP2** per track and step, live on the keys |

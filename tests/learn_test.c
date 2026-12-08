@@ -88,7 +88,7 @@ static int led_lit(uint32_t id)
     uint8_t q = led_pos[id];
     return q != 0xFF && ((fm1_led[q >> 3] >> (q & 7u)) & 1u);
 }
-static void snap(const char *name)
+static void shot_png(const char *name)
 {
     char path[96];
     uint32_t i;
@@ -149,20 +149,20 @@ static void test_flow(void)
     fresh();
     copy_page();
     check("SAVE > COPY: KNOB 4 is LEARN, OFF", cur_page()->id[3] == G_LEARN && song.act[6] == 0);
-    snap("copy_learn_off");
+    shot_png("copy_learn_off");
     a = hit_age(&trk[0]);
     knob(3, 1);
     check("COPY + KNOB 4: LEARN on, the top bar says MIDI LEARN ON, the knob shows ON", ui.ml.on &&
           same(ui.msg, "MIDI LEARN ON") && song.act[6] == 1);
     ui.msg_t = 0;
-    snap("copy_learn_on");
+    shot_png("copy_learn_on");
     knob(3, 1);
     check("KNOB 4 on further: LEARN stays on, nothing picked", ui.ml.on && !ui.ml.pick);
     tap(B_HOME);
     check("HOME: LEARN still on", ui.home && ui.ml.on && hit_age(&trk[0]) == a);
     ml_line(ln);
     check("the line: LEARN: TURN OR PRESS", same(ln, "LEARN: TURN OR PRESS"));
-    snap("line_turn_a_knob");
+    shot_png("line_turn_a_knob");
     v = (uint32_t)trk[0].p[P_E1];
     knob(1, 1);
     check("a knob turned on HOME edits as usual", (uint32_t)trk[0].p[P_E1] == v + 1u);
@@ -170,7 +170,7 @@ static void test_flow(void)
     ml_line(ln);
     snprintf(want, sizeof want, "T1 %s: SEND A CC", label(0, P_E1));
     check("the line: T1 <knob>: SEND A CC", same(ln, want));
-    snap("line_send_a_cc");
+    shot_png("line_send_a_cc");
     usb_cc(3, 74, 0);
     frames(2);
     snprintf(want, sizeof want, "CC74 -> T1 %s", label(0, P_E1));
@@ -188,7 +188,7 @@ static void test_flow(void)
     snprintf(want, sizeof want, "T1 %s = CC74", label(0, P_E1));
     check("the knob again: picked, the line T1 <knob> = CC74", ui.ml.pick && same(ln, want));
     ui.msg_t = 0;
-    snap("line_learned");
+    shot_png("line_learned");
     press(B_OCTUP);
     ui_frame();
     release_all();
@@ -296,7 +296,7 @@ static void test_clear(void)
     check("a CC binds it again (setting nothing)", cc_of(0, P_E1) == 75u && trk[0].p[P_E1] == v && !ui.ml.pick);
     oct(B_OCTDN);
     check("OCT- with nothing picked: CLEAR ALL LEARNED? (LEARN stays on)", ui.confirm == 6u && ui.ml.on);
-    snap("clear_all_confirm");
+    shot_png("clear_all_confirm");
     oct(B_OCTDN);
     check("OCT- (NO): kept", !ui.confirm && count() == 2u && ui.ml.on);
     oct(B_OCTDN);
@@ -847,7 +847,7 @@ static void test_act_learn(void)
     ml_line(ln);
     check("the line: PLAY: SEND CC/NOTE", same(ln, "PLAY: SEND CC/NOTE"));
     ui.msg_t = 0;
-    snap("act_play_send");
+    shot_png("act_play_send");
     a = hit_age(&trk[0]);
     usb_note(9, (uint32_t)trk[0].p[P_NOTE], 100);    /* (track 1's note, on the drum channel) */
     frames(2);
@@ -858,7 +858,7 @@ static void test_act_learn(void)
               ml_src_of(0, ML_A_PLAY) == SRC_NOTE((uint32_t)trk[0].p[P_NOTE]) && same(ui.msg, want) &&
               hit_age(&trk[0]) == a && !song.playing && !ui.ml.pick);
     }
-    snap("act_play_learned");
+    shot_png("act_play_learned");
     usb_noff(9, (uint32_t)trk[0].p[P_NOTE]);
     frames(2);
     check("(its note off after: nothing)", !song.playing && !ui.ml.pick);
@@ -886,7 +886,7 @@ static void test_act_learn(void)
     check("FX held + G#3 while learning: FX R1/16 picked, the effect not played", ui.ml.act == ML_A_FX + PF_R16 &&
           !perf_held && !perf_act && same(ln, "FX R1/16: SEND CC/NOTE"));
     ui.msg_t = 0;
-    snap("act_fx_send");
+    shot_png("act_fx_send");
     send_cc(22, 127);
     check("CC22 -> FX R1/16 (bound: the effect not held by the learning press)", ml_src_of(0, ML_A_FX + PF_R16) == 23u &&
           same(ui.msg, "CC22 -> FX R1/16") && !perf_held);
@@ -908,7 +908,7 @@ static void test_act_learn(void)
     check("the PERFORM screen (FX held), KNOB 1: FX FILTER picked (and turned, as a knob is)", ui.ml.act == ML_A_MAC &&
           perf_k[0] > 0 && same(ln, "FX FILTER: SEND A CC"));
     ui.msg_t = 0;
-    snap("act_macro_send");
+    shot_png("act_macro_send");
     release_all();
     ui_frame();
     send_note(42, 100);
@@ -1287,18 +1287,18 @@ static void test_screens(void)
     tap(B_EDIT);
     learn_toggle();
     ui.msg_t = 0;
-    snap("sound_turn_a_knob");
+    shot_png("sound_turn_a_knob");
     knob(2, 1);
     ui.msg_t = 0;
-    snap("sound_send_a_cc");
+    shot_png("sound_send_a_cc");
     send_cc(74, 30);
-    snap("sound_learned_msg");
+    shot_png("sound_learned_msg");
     track_select(5);
     tap(B_SEQ);
     tap(B_SEQ);                                      /* PATTERN */
     knob(1, 1);
     ui.msg_t = 0;
-    snap("pattern_send_a_cc");
+    shot_png("pattern_send_a_cc");
     {
         uint32_t k;
         for (k = 0; k < 3u && !mix_mode(); k++)
@@ -1308,7 +1308,7 @@ static void test_screens(void)
     send_cc(75, 64);
     knob(3, 1);
     ui.msg_t = 0;
-    snap("tracks_learned_line");
+    shot_png("tracks_learned_line");
     oct(B_OCTUP);
     tap(B_LFO);                                      /* LFO 1/3: WAVE RATE MORPH PHASE (FREITAKT) */
     learn_toggle();
@@ -1319,10 +1319,10 @@ static void test_screens(void)
         check("an LFO's knob is named with its LFO: T6 L1.PHASE: SEND A CC", same(ln, "T6 L1.PHASE: SEND A CC"));
     }
     ui.msg_t = 0;
-    snap("lfo_long_line");
+    shot_png("lfo_long_line");
     send_cc(76, 0);
     check("(the top bar: CC76 -> T6 L1.PHASE)", same(ui.msg, "CC76 -> T6 L1.PHASE"));
-    snap("lfo_learned_msg");
+    shot_png("lfo_learned_msg");
 }
 
 int main(void)

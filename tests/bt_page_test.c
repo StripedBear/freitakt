@@ -128,7 +128,7 @@ static void open_page(void)
     }
     tap(B_OCTUP);
 }
-static void snap(const char *name)
+static void shot_png(const char *name)
 {
     char path[96];
     uint32_t i;
@@ -222,7 +222,7 @@ static void test_menu_row(void)
             turn(EN_SELECT, 1);
             ui_frame();
         }
-        snap("00_menu");
+        shot_png("00_menu");
         shot("build/ui_shots/fixes/menu_bluetooth_ble.ppm");   /* (the Bluetooth build's menu: its BLUETOOTH item) */
     }
     check("menu: the carousel on BLUETOOTH: its name big, the hints under it",
@@ -232,7 +232,7 @@ static void test_menu_row(void)
     check("the page opened: nothing started, no role asked", !bs.starts && !bs.wants && bs_role < 0);
     bt_devs_frame();
     check("the page open (HOST): the scan wanted continuous (ON / NEAR / AWAY)", bh.scan_want == 2);
-    snap("01_off");
+    shot_png("01_off");
     check("the page draws (head, state, rows, hints)", lit(0, 20) > 50 && lit(21, 230) > 600);
     check("the rows: BLUETOOTH AUTOSTART ROLE MODE RECONNECT, then ADD (no device saved)",
           str_eq(BT_NAME[BTR_ON], "BLUETOOTH") && str_eq(BT_NAME[BTR_AUTO], "AUTOSTART") &&
@@ -277,7 +277,7 @@ static void test_refusals(void)
     check("FAILED: BLUETOOTH ON says POWER OFF AND ON TO RETRY, nothing called",
           btp.msg && str_eq(btp.msg, "POWER OFF AND ON TO RETRY") && !bs.starts && !bs.wants && !btp.on);
     btp.msg_t = 0;
-    snap("05_failed");
+    shot_png("05_failed");
     fresh();
     safe_start = 1;
     btp.sel = 0;
@@ -320,7 +320,7 @@ static void test_autostart_row(void)
     check("AUTOSTART: OCT+ toggles", ok && btset.bt_auto == 1u);
     check("AUTOSTART: nothing started; not written per change", !bs.starts && !bs.wants && !btp.on &&
           rec_palette() == 0xFFFFFFFFu);
-    snap("07_autostart_on");
+    shot_png("07_autostart_on");
     settings.palette = THEME_TAG | 1u;
     theme_set(THEME_TAG | 1u);
     pal = settings.palette;
@@ -353,7 +353,7 @@ static void test_role_mode_rate(void)
     check("ROLE DEVICE: no device lines (5 rows)", bt_page_rows() == 5u);
     bt_devs_frame();
     check("ROLE DEVICE: the page asks no scan", bh.scan_want == 0);
-    snap("09_role_device");
+    shot_png("09_role_device");
     song.playing = 1;
     bt_st_poll();
     check("the store is not written while playing", bt_st.dirty);
@@ -378,7 +378,7 @@ static void test_role_mode_rate(void)
     check("MODE: KNOB 1 steps AUTO SMC DAW MIDI FM-LINK, stops at FM-LINK", ok);
     check("MODE FM-LINK: a flag in the store; the settings record keeps MIDI (an older firmware reads that)",
           (bt_st.r.set & 8u) && btset.btmode == 2u);
-    snap("10_mode_fmlink");
+    shot_png("10_mode_fmlink");
     menu_close();
     bt_st_poll();
     check("MODE FM-LINK: the settings record says MIDI", rec_mode() == 2u);
@@ -428,7 +428,7 @@ static void test_devices(void)
     check("+ ADD A DEVICE, OCT+: the list opens", btp.add && btp.an == 0);
     state(t);
     check("the ADD list: SCANNING 8 S", str_eq(t, "SCANNING 8 S"));
-    snap("11_add_looking");
+    shot_png("11_add_looking");
     four();
     ui_frame();
     check("the ADD list: MIDI ones first (by signal), then the others", btp.an == 4u &&
@@ -444,7 +444,7 @@ static void test_devices(void)
     bs.ndev = 1;                                     /* (the scan list changes: the ADD list stays as it is) */
     ui_frame();
     check("after its scan the ADD list stays put", btp.an == 4u);
-    snap("12_add_list");
+    shot_png("12_add_list");
     tap(B_OCTUP);
     check("OCT+ on SMC-Mixer: saved (a controller, its name), the list closed, the cursor on its line",
           !btp.add && bt_devs_n() == 1u && bt_devs_get(0, &d) && str_eq(d.name, "SMC-Mixer") && d.kind == BT_KIND_CTRL &&
@@ -468,7 +468,7 @@ static void test_devices(void)
     check("one link up: ON, 1 CONNECTED", str_eq(t, "ON, 1 CONNECTED"));
     check("the lines: SMC ON (linked), FM-1 NEAR (seen lately)", bt_devs_state((uint32_t)idx_of(A_SMC)) == 2 &&
           bt_devs_state((uint32_t)idx_of(A_FM1)) == 1);
-    snap("13_devices");
+    shot_png("13_devices");
     bs.ndev = 0;
     link_slot(0, 0);
     state(t);
@@ -485,7 +485,7 @@ static void test_devices(void)
     knob(-1);
     state(t);
     check("KNOB 1 left on a line: FORGET <name>? on the state line", btp.confirm && str_eq(t, "FORGET FM-1 3F2A?"));
-    snap("14_forget");
+    shot_png("14_forget");
     tap(B_OCTDN);
     check("OCT-: no, nothing forgotten, still on the page", !btp.confirm && bt_devs_n() == 2u && ui.menu == 3);
     knob(-1);
@@ -506,7 +506,7 @@ static void test_devices(void)
     ui_frame();
     state(t);
     check("nothing found in 8 s: NOTHING FOUND", str_eq(t, "NOTHING FOUND") && btp.an == 0);
-    snap("15_nothing_found");
+    shot_png("15_nothing_found");
     tap(B_OCTUP);
     state(t);
     check("NOTHING FOUND, OCT+: scans again", btp.add && str_eq(t, "SCANNING 8 S"));
@@ -609,7 +609,7 @@ static void test_autostart(void)
     frames_at(5000, 1);
     check("autostart skipped after a boot that was not clean: nothing called, BT AUTOSTART SKIPPED",
           nothing_asked() && ui.msg_t && str_eq(ui.msg, "BT AUTOSTART SKIPPED"));
-    snap("08_autostart_skipped");
+    shot_png("08_autostart_skipped");
     for (k = 0, ok = 1; k < 100u; k++) {
         frames_at(5100 + k * 15u, 1);
         ok &= !str_eq(ui.msg, "BT AUTOSTART SKIPPED") || ui.msg_t < 40u;
@@ -654,12 +654,12 @@ static void test_state_lines(void)
     str_cpy(conn_name, "MacBook", sizeof conn_name);
     state(t);
     check("the device role linked: CONNECTED and the host", str_eq(t, "CONNECTED MacBook"));
-    snap("16_device_connected");
+    shot_png("16_device_connected");
     conn_up = 0;
     bs.state = BLE_ST_IDLE;
     bs.err = "DISCONNECTED";
     bs.code = 8;
-    snap("04_idle_error");
+    shot_png("04_idle_error");
     bs.state = BLE_ST_FAILED;
     bs.err = "NO RF TRIM IN FLASH";
     state(t);
@@ -734,7 +734,7 @@ static void test_scroll(void)
     row(13);
     ui_frame();
     check("the cursor on ADD: the rows scrolled", btp.top == 13u - BT_VIS + 1u);
-    snap("06_scrolled");
+    shot_png("06_scrolled");
 }
 
 int main(void)

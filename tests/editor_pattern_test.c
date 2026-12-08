@@ -492,7 +492,7 @@ typedef struct {
     char m[24];
     uint32_t steps, level;
 } cue_snap_t;
-static cue_snap_t snap(int rc)
+static cue_snap_t cue_shot(int rc)
 {
     cue_snap_t s;
     uint32_t k;
@@ -562,7 +562,7 @@ static cue_snap_t cue_case(uint32_t sc, int cmd)
         break;
     }
     {
-        cue_snap_t s = snap(rc);
+        cue_snap_t s = cue_shot(rc);
         if (transport_busy())
             stop();
         return s;

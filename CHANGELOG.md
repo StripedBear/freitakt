@@ -5,6 +5,19 @@ released yet are listed under Unreleased.
 
 ## Unreleased
 
+## FREITAKT 1.1.0 - 2026-12-08
+
+- **Scenes A/B with a crossfader**, Octatrack-style: FX + OCT+ stores scene A, FX + REC stores scene B, FX + a turn
+  of ALGORITHM morphs every track's sound between them. Every smooth knob (SOUND, ENV, FILTER, LFO, FX, level, pan)
+  blends; switches (machine, filter type, ARP mode) stay put. A full-screen orange/black fader shows where you are.
+  FX + OCT- jumps back to A. Scenes live in memory only.
+- **Parameter slide**, Elektron-style: hold a step and turn KNOB 3 right (SLIDE ON). Over that step its locks glide
+  to the next step's values instead of jumping. Works on every machine, including note and PITCH glides on drums,
+  ACID, CHORD and samples. Slides are saved with the project and kept by the web editor. KNOB 3 on a held step was ACC;
+  the accent is on OCT+ + step, as before.
+- **Bigger messages**: SCENE A / SCENE B / RELOAD A are shown full-screen.
+- **Fix**: big popups (scenes, PERFORM knobs) no longer flicker while a knob is turned quickly.
+
 ## FREITAKT 1.0.3 - 2026-12-06
 
 - **PERFORM (FX live) resets**: FX + a turn of SELECT puts the FX knob turned last back to 0 (off); FX + a turn of
