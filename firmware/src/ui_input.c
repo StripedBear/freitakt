@@ -724,6 +724,7 @@ static struct {
     uint8_t pre_ed[NTRK];
     int16_t p[NTRK][P_COUNT];
 } snap;
+static uint8_t xf;                                      /* SCENES' crossfader: 0 all A .. XF_MAX all B */
 static int snap_skip(uint32_t id) { return id == P_MUTE || id == P_SLEN || id == P_SDIV || id == P_SSWING; }
 static void snap_take(void)
 {
@@ -739,13 +740,14 @@ static void snap_take(void)
         snap.mac[k] = perf_k[k];
     fm1_irq_on();
     snap.ok = 1;
-    ui_message("SNAPSHOT");
+    xf = 0;                                             /* (the sound now is scene A) */
+    ui_message("SCENE A");
 }
 static void snap_reload(void)
 {
     uint32_t k, id;
     if (!snap.ok) {
-        ui_message("NO SNAPSHOT");
+        ui_message("NO SCENE A");
         return;
     }
     fm1_irq_off();                                      /* the audio ISR must not see half a sound */
@@ -772,7 +774,81 @@ static void snap_reload(void)
     lk_gen++;                                           /* (the step LEDs' lock mask) */
     fm1_irq_on();
     ui.force = 1;
-    ui_message("RELOAD");
+    xf = 0;
+    ui_message("RELOAD A");
+}
+/* SCENES (2.0, Octatrack-style): scene A is the SNAPSHOT above (FX + OCT+), scene B its twin (FX + REC); FX + ALGORITHM
+ * the crossfader A <-> B: every continuous knob (SLIDE's own: psl_fmt) between A's and B's value, the switches
+ * (MODEL, a filter's type, ARP's mode..) as they are. A model's own knobs (P_E0..P_E7) only where A, B and the track
+ * share the model. RAM only, as the SNAPSHOT */
+#define XF_MAX 32
+static struct {
+    uint8_t ok;
+    int8_t mac[4];
+    int16_t p[NTRK][P_COUNT];
+} scb;
+static void scene_b_take(void)
+{
+    uint32_t k, id;
+    fm1_irq_off();
+    for (k = 0; k < NTRK; k++)
+        for (id = 0; id < P_COUNT; id++)
+            scb.p[k][id] = motion_rest(k, id);
+    for (k = 0; k < 4u; k++)
+        scb.mac[k] = perf_k[k];
+    fm1_irq_on();
+    scb.ok = 1;
+    xf = XF_MAX;                                        /* (the sound now is B) */
+    ui_message("SCENE B");
+}
+static void scene_xfade(int32_t s)
+{
+    static char bar[24];
+    uint32_t k, id, i, n;
+    if (!snap.ok || !scb.ok) {
+        ui_message(!snap.ok ? "NO SCENE A" : "NO SCENE B");
+        return;
+    }
+    xf = (uint8_t)clamp((int32_t)xf + s, 0, XF_MAX);
+    fm1_irq_off();
+    for (k = 0; k < NTRK; k++) {
+        track_t *t = &trk[k];
+        int same = snap.p[k][P_MODEL] == t->p[P_MODEL] && scb.p[k][P_MODEL] == t->p[P_MODEL];
+        int base = (mo.base_ok >> k) & 1u, moved = 0;
+        for (id = 0; id < P_COUNT; id++) {
+            const param_desc_t *d;
+            int32_t a = snap.p[k][id], v;
+            if (id == P_MODEL || snap_skip(id) || (!same && id >= P_E0 && id <= P_E7))
+                continue;
+            d = track_desc(t, id);
+            if (!psl_fmt(d->fmt))
+                continue;
+            v = clamp(a + (((int32_t)scb.p[k][id] - a) * (int32_t)xf) / XF_MAX, d->min, d->max);
+            if (base)
+                mo.base[k][id] = (int16_t)v;
+            if (lock_held(k, id)) {
+                mo.under[k][id] = (int16_t)v;
+            } else if (*motion_slot(t, id) != v) {
+                *motion_slot(t, id) = (int16_t)v;
+                moved = 1;
+            }
+        }
+        if (moved && t->lnum && song.lfo_in) {          /* (as motion_slide: an LFO's copy from the new value) */
+            lfo_restore_track(t);
+            lfo_track(t, 0);
+        }
+    }
+    for (k = 0; k < 4u; k++)
+        perf_k[k] = (int8_t)(snap.mac[k] + ((scb.mac[k] - snap.mac[k]) * (int32_t)xf) / XF_MAX);
+    fm1_irq_on();
+    ui.force = 1;
+    bar[0] = 'A';                                       /* A ######.......... B */
+    n = (xf * 16u + XF_MAX / 2u) / XF_MAX;
+    for (i = 0; i < 16u; i++)
+        bar[1 + i] = i < n ? '#' : '.';
+    bar[17] = 'B';
+    bar[18] = 0;
+    ui_message(bar);
 }
 /* FX + SELECT: the macro turned last back to 0 (its off point); FX + PRESETS: all four */
 static void perf_reset(int all)
@@ -1627,6 +1703,13 @@ static void ui_input(void)
     step_combo(&pressed);                               /* held steps + REC / PLAY: copy / paste steps */
     rec_fill(now);                                      /* REC held: FILL */
     fx_layer(now, home == BT_TAP);                      /* PERFORM: FX tap / hold, the PAGE screen */
+    if (((pressed >> panel.btn[B_REC]) & 1u) && ((fm1_in.buttons >> panel.btn[B_FX]) & 1u) && ui.fx_t0 &&
+        !(ui.fx_t0 & FX_DEAD) && !ui.menu && !ui.confirm && !ui.clr) {   /* FX + REC: SCENE B */
+        pressed &= ~(1u << panel.btn[B_REC]);
+        ui.rec_t0 |= 2u;                                /* (no tap, no FILL) */
+        ui.fx_t0 |= FX_OPEN;
+        scene_b_take();
+    }
     if (acc_oct && (ui.clr || ui.layer || fx_knobs))
         acc_oct = 2;                                    /* OCT+ held under the clear / PERFORM: no bank on its release, there
                                                          * or after (they own the panel: item 7) */
@@ -1839,7 +1922,12 @@ static void ui_input(void)
             preset_popup_turn(s > 0 ? 1 : -1);
     }
     if ((s = knob_take(EN_ALGO)) != 0 && (fx_knobs || ui.layer)) {
-        /* PERFORM up: no track change under it (item 7; the turn dropped) */
+        /* PERFORM up: no track change under it (item 7); FX held: the scenes' crossfader */
+        if (fx_knobs == 1u && ((fm1_in.buttons >> panel.btn[B_FX]) & 1u)) {
+            if (ui.fx_t0 && !(ui.fx_t0 & FX_DEAD))
+                ui.fx_t0 |= FX_OPEN;
+            scene_xfade(s);
+        }
     } else if (s) {
         if (ui.ml.on)
             ml_pick_act(s > 0 ? ML_A_NEXT : ML_A_PREV);   /* MIDI LEARN: NEXT / PREV TRACK picked, no track change */
