@@ -35,6 +35,8 @@ static struct {
 #define PSL_MAX 8u
 static struct {
     uint8_t n;                       /* its slides now (0: none) */
+    uint8_t to, span, el;            /* the ON step it glides to, the steps there, the steps gone (the empty steps
+                                      * between keep the locks: the glide spans them all) */
     uint8_t id[PSL_MAX];
     int16_t a[PSL_MAX], b[PSL_MAX];  /* from (the lock), to */
 } psl[NTRK];
@@ -166,11 +168,17 @@ static uint32_t psl_next(const track_t *t, uint32_t s)   /* the ON step after s 
 }
 static void psl_add(track_t *t, uint32_t s, uint32_t id, int16_t from)   /* SLIDE: knob id glides from its lock */
 {
-    uint32_t k = (uint32_t)(t - trk), ns = psl_next(t, s), j = psl[k].n;
+    uint32_t k = (uint32_t)(t - trk), ns = psl_next(t, s), j = psl[k].n, len;
     int16_t v, to;
     to = lock_get(k, ns, id, &v) ? (int16_t)knob_in(track_desc(t, id), v) : mo.under[k][id];
     if (ns == s || to == from)
         return;                                     /* (nothing to glide to) */
+    psl[k].to = (uint8_t)ns;
+    len = (uint32_t)clamp(t->p[P_SLEN], 1, NSTEP);
+    psl[k].span = (uint8_t)((ns + len - s % len) % len);
+    if (!psl[k].span)
+        psl[k].span = 1;
+    psl[k].el = 0;
     psl[k].id[j] = (uint8_t)id;
     psl[k].a[j] = from;
     psl[k].b[j] = to;
@@ -181,8 +189,14 @@ static __attribute__((noinline)) void motion_step(track_t *t, uint32_t s, uint32
     uint32_t k = (uint32_t)(t - trk), i, at = k << 6 | s, moved, play;
     const lk_bank_t *m = &mo.b;
     int on;
-    if (what & MS_REL)
-        psl[k].n = 0;                               /* (SLIDE: the last step's glide ends with its locks) */
+    if (what & MS_REL) {
+        if (psl[k].n && s != psl[k].to && !t->step[s].on) {
+            psl[k].el++;                            /* (SLIDE: an empty step on the way: the locks hold, gliding) */
+            what &= ~MS_REL;
+        } else {
+            psl[k].n = 0;                           /* (SLIDE: the glide ends with its locks) */
+        }
+    }
     moved = what & MS_REL ? (uint32_t)lock_release(k) : 0u;
     play = (m->on >> k) & 1u;
     if (play && (what & MS_MOT)) {
@@ -233,10 +247,14 @@ done:
 static __attribute__((noinline)) void motion_slide(track_t *t, uint32_t pos, uint32_t cur)
 {
     uint32_t k = (uint32_t)(t - trk), j, moved = 0;
+    uint32_t q;
     int32_t f;
     if (!cur)
         return;
-    f = (int32_t)(pos >= cur ? 1024u : (uint32_t)(((uint64_t)pos << 10) / cur));   /* Q10 */
+    q = pos >= cur ? 1024u : (uint32_t)(((uint64_t)pos << 10) / cur);   /* this step's part, Q10 */
+    q = ((uint32_t)psl[k].el * 1024u + q) / (psl[k].span ? psl[k].span : 1u);   /* (the whole way: every step
+                                                                                 * there as long as this) */
+    f = (int32_t)(q > 1024u ? 1024u : q);           /* Q10 */
     for (j = 0; j < psl[k].n; j++) {
         int16_t *slot = motion_slot(t, psl[k].id[j]);
         int16_t v = (int16_t)(psl[k].a[j] + (((int32_t)psl[k].b[j] - psl[k].a[j]) * f >> 10));

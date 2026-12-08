@@ -580,17 +580,17 @@ static void test_step_hold_on_acc(void)
     turn(EN_K3, 1);
     host_ticks += 100u * 1000u * FM1_TICKS_PER_US;
     ui_frame();
-    check("held: KNOB 3 right: ACC on; PROB / RATCH kept", s->on && s->acc && s->cond == cond_store(19) && s->rat == 1);
-    check("held: step 6 (the popup: ACC ON)", held_step() == 5u && kp.on && kp.kind == KP_STEP && kp.id == 2u);
+    check("held: KNOB 3 right: SLIDE on; PROB / RATCH kept", s->on && s->psl && s->cond == cond_store(19) && s->rat == 1);
+    check("held: step 6 (the popup: SLIDE ON)", held_step() == 5u && kp.on && kp.kind == KP_STEP && kp.id == 2u);
     snap_page("seq/24_step_held_acc");
     turn(EN_K3, 3);
     host_ticks += 100u * 1000u * FM1_TICKS_PER_US;
     ui_frame();
-    check("held: KNOB 3 further right: ACC stays on", s->acc);
+    check("held: KNOB 3 further right: SLIDE stays on", s->psl);
     turn(EN_K3, -1);
     host_ticks += 100u * 1000u * FM1_TICKS_PER_US;
     ui_frame();
-    check("held: KNOB 3 left: ACC off, still on", s->on && !s->acc && held_step() == 5u);
+    check("held: KNOB 3 left: SLIDE off, still on", s->on && !s->psl && held_step() == 5u);
     turn(EN_K4, 2);
     host_ticks += 100u * 1000u * FM1_TICKS_PER_US;
     ui_frame();
@@ -602,9 +602,9 @@ static void test_step_hold_on_acc(void)
     grid_down(WHITE[7]);                             /* KNOB 3 before STEP_HOLD_MS on an off step: on, accented */
     turn(EN_K3, 1);
     ui_frame();
-    check("off step, KNOB 3 right at once: on and accented", trk[0].step[7].on && trk[0].step[7].acc);
+    check("off step, KNOB 3 right at once: on and SLIDE", trk[0].step[7].on && trk[0].step[7].psl);
     grid_up(WHITE[7]);
-    check(".. let go quickly: stays on, accented (an edit is no tap)", trk[0].step[7].on && trk[0].step[7].acc);
+    check(".. let go quickly: stays on, SLIDE (an edit is no tap)", trk[0].step[7].on && trk[0].step[7].psl);
     trk[0].step[2].on = 1;                           /* an ON step held: nothing changes (no accent, no plain-again) */
     trk[0].step[2].acc = 1;
     trk[0].step[2].rat = 2;
@@ -628,7 +628,7 @@ static void test_step_hold_on_acc(void)
         host_ticks += 100u * 1000u * FM1_TICKS_PER_US;
         ui_frame();
         grid_up(WHITE[2]);
-        check("PATTERN: a step held + KNOB 3: the accent, SWING untouched", trk[0].p[P_SSWING] == sw && trk[0].step[2].acc &&
+        check("PATTERN: a step held + KNOB 3: SLIDE, SWING untouched", trk[0].p[P_SSWING] == sw && trk[0].step[2].psl &&
               trk[0].step[2].on);
     }
 }
@@ -3061,7 +3061,7 @@ static void test_global_metro_setting(void)
 
 static int col_has(uint32_t c, const char *t) { return strstr(ui.col[c], t) != 0; }   /* KNOB c+1's column shows t */
 /* (owner 2026-11-01) a step held on any page whose white keys are the steps (TRACKS unarmed, STEP, PATTERN, MOTION):
- * KNOB 1-4 its PROB RATCH ACC NUDGE, shown in the knob columns, and the page's own values untouched */
+ * KNOB 1-4 its PROB RATCH SLIDE NUDGE, shown in the knob columns, and the page's own values untouched */
 static void test_step_hold_every_seq_page(void)
 {
     static const char *const PG[] = {"TRACKS", "PATTERN"};
@@ -3093,11 +3093,11 @@ static void test_step_hold_every_seq_page(void)
         cols = kp.on && kp.kind == KP_STEP && kp.id == 3u && kp.st == 3u;   /* (the knob popup: the step's NUDGE) */
         grid_up(WHITE[3]);
         ui_frame();
-        ok = st->on && st->cond != 0 && st->rat == 1u && st->acc && st->micro == 7 &&
+        ok = st->on && st->cond != 0 && st->rat == 1u && st->psl && st->micro == 7 &&
              !memcmp(p0, trk[0].p, sizeof p0) && !memcmp(g0, song.g, sizeof g0) &&
              song.sel == 0;
         str_cpy(what, PG[i], sizeof what);
-        str_cpy(what + str_len(what), ": a held step's KNOB 1-4 edit PROB RATCH ACC NUDGE, the page's values untouched",
+        str_cpy(what + str_len(what), ": a held step's KNOB 1-4 edit PROB RATCH SLIDE NUDGE, the page's values untouched",
                 sizeof what - str_len(what));
         check(what, ok && (i == 0u || str_eq(cur_page()->title, PG[i])));
         str_cpy(what, PG[i], sizeof what);
@@ -8677,7 +8677,7 @@ static void test_lock_entry_every_page(void)
     ok &= (uint32_t)lock_page_ok("HOME");
     home_tracks();
     ui_frame();
-    ok &= seq_keys() && lock_page() == 0;           /* (TRACKS: a held step's knobs PROB RATCH ACC NUDGE, as SEQ) */
+    ok &= seq_keys() && lock_page() == 0;           /* (TRACKS: a held step's knobs PROB RATCH SLIDE NUDGE, as SEQ) */
     check("locks: on every SOUND, ARP, FX, INSERT, FILTER, LFO, LFO DEST page and HOME a held step + "
           "a recordable knob writes a lock (its own value + 1; MODEL the next model, a machine lock), the knob and the "
           "base untouched; TYPE, WAVE, DEST, SRC and the rest change nothing", ok && pages > 12u);
@@ -8942,8 +8942,8 @@ static void test_lock_step_page(void)
     held_turn(1, 1);
     held_turn(2, 1);
     grid_up(WHITE[4]);
-    check("locks: SEQ STEP in STEPS: held + KNOB 1 / 2 / 3 are PROB / RATCH / ACC, no lock",
-          s->on && s->cond == cond_store(19) && s->rat == 1u && s->acc && mo.b.count == 0u);
+    check("locks: SEQ STEP in STEPS: held + KNOB 1 / 2 / 3 are PROB / RATCH / SLIDE, no lock",
+          s->on && s->cond == cond_store(19) && s->rat == 1u && s->psl && mo.b.count == 0u);
 }
 
    /* (draw_foot: cv_trigs at x 6, y 5) */

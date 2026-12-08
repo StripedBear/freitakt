@@ -741,13 +741,13 @@ static void snap_take(void)
     fm1_irq_on();
     snap.ok = 1;
     xf = 0;                                             /* (the sound now is scene A) */
-    ui_message("SCENE A");
+    scn_say("SCENE A");
 }
 static void snap_reload(void)
 {
     uint32_t k, id;
     if (!snap.ok) {
-        ui_message("NO SCENE A");
+        scn_say("NO SCENE A");
         return;
     }
     fm1_irq_off();                                      /* the audio ISR must not see half a sound */
@@ -775,7 +775,7 @@ static void snap_reload(void)
     fm1_irq_on();
     ui.force = 1;
     xf = 0;
-    ui_message("RELOAD A");
+    scn_say("RELOAD A");
 }
 /* SCENES (2.0, Octatrack-style): scene A is the SNAPSHOT above (FX + OCT+), scene B its twin (FX + REC); FX + ALGORITHM
  * the crossfader A <-> B: every continuous knob (SLIDE's own: psl_fmt) between A's and B's value, the switches
@@ -799,14 +799,13 @@ static void scene_b_take(void)
     fm1_irq_on();
     scb.ok = 1;
     xf = XF_MAX;                                        /* (the sound now is B) */
-    ui_message("SCENE B");
+    scn_say("SCENE B");
 }
 static void scene_xfade(int32_t s)
 {
-    static char bar[24];
-    uint32_t k, id, i, n;
+    uint32_t k, id;
     if (!snap.ok || !scb.ok) {
-        ui_message(!snap.ok ? "NO SCENE A" : "NO SCENE B");
+        scn_say(!snap.ok ? "NO SCENE A" : "NO SCENE B");
         return;
     }
     xf = (uint8_t)clamp((int32_t)xf + s, 0, XF_MAX);
@@ -842,13 +841,7 @@ static void scene_xfade(int32_t s)
         perf_k[k] = (int8_t)(snap.mac[k] + ((scb.mac[k] - snap.mac[k]) * (int32_t)xf) / XF_MAX);
     fm1_irq_on();
     ui.force = 1;
-    bar[0] = 'A';                                       /* A ######.......... B */
-    n = (xf * 16u + XF_MAX / 2u) / XF_MAX;
-    for (i = 0; i < 16u; i++)
-        bar[1 + i] = i < n ? '#' : '.';
-    bar[17] = 'B';
-    bar[18] = 0;
-    ui_message(bar);
+    scn_bar(xf);
 }
 /* FX + SELECT: the macro turned last back to 0 (its off point); FX + PRESETS: all four */
 static void perf_reset(int all)

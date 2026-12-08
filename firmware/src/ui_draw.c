@@ -1366,6 +1366,53 @@ static void draw_fxpop(void)                          /* as draw_kpop: the name,
     }
 }
 
+/* SCENES (2.0): a screen of its own, black, white, large: SCENE A / RELOAD B .. (scn_say) or the crossfader's bar
+ * A [#####.....] B (scn_bar), HOT_MS after the last; only the middle strip redrawn when it changes */
+#define SCN_Y 70
+#define SCN_H 100
+static struct {
+    uint32_t t0, sig;
+    uint8_t on, bar, xf;
+    char s[12];
+} scn;
+static void scn_say(const char *s)
+{
+    str_cpy(scn.s, s, sizeof scn.s);
+    scn.bar = 0;
+    scn.t0 = ui.pr.now | 1u;
+}
+static void scn_bar(uint32_t xf)
+{
+    scn.xf = (uint8_t)xf;
+    scn.bar = 1;
+    scn.t0 = ui.pr.now | 1u;
+}
+static void draw_scn(void)
+{
+    uint32_t sig = scn.bar ? 0x5842u + scn.xf * 7u : str_hash(0x5343u, scn.s);
+    if (scn.on != 2u || ui.force) {
+        lcd_fill(0, 0, 240, 240, C_BLACK);
+        scn.on = 2;
+        scn.sig = sig + 1u;
+    }
+    if (sig == scn.sig)
+        return;
+    scn.sig = sig;
+    cv_begin(240, SCN_H, C_BLACK);
+    if (scn.bar) {
+        int32_t bx = 52, bw = 136, by = 20, bh = 60, f = (bw - 12) * (int32_t)scn.xf / 32;
+        md_text(10, 30, &MD_F3, 8, "A", C_WHITE);
+        md_text(230 - md_text_w(&MD_F3, 8, "B"), 30, &MD_F3, 8, "B", C_WHITE);
+        cv_rect(bx, by, bw, bh, C_WHITE);
+        cv_rect(bx + 3, by + 3, bw - 6, bh - 6, C_BLACK);
+        cv_rect(bx + 6, by + 6, f, bh - 12, C_WHITE);
+    } else {
+        uint32_t sc = md_fit_sc(scn.s, 228, 8u);
+        md_text(120 - md_text_w(&MD_F3, sc, scn.s) / 2, (SCN_H - 5 * (int32_t)sc) / 2, &MD_F3, sc, scn.s, C_WHITE);
+    }
+    cv_blit(0, SCN_Y);
+}
+
 /* REC + SEL held (ui_input.c clr_input): the warning, whole screen inverted: CLEAR T3, the countdown's digit (5..1)
  * very large, LET GO TO CANCEL; the digit's rows only when it changes */
 #define CLR_DY 70
@@ -1492,6 +1539,24 @@ __attribute__((always_inline)) static inline void ui_draw(void)
         rg.nex = 0;
         rg.thaw = 0;
         return;
+    }
+    if (scn.t0 && ui.pr.now - scn.t0 < HOT_TICKS) {   /* SCENES' screen (the timers run on) */
+        draw_scn();
+        if (ui.msg_t)
+            ui.msg_t--;
+        if (ui.bpm_t)
+            ui.bpm_t--;
+        if (ui.arm_t && !--ui.arm_t)
+            ui.arm = 0;
+        ui.force = 0;
+        hm.on = 0;
+        return;
+    }
+    if (scn.on) {                                     /* (gone: the screen under it whole) */
+        scn.on = 0;
+        scn.t0 = 0;
+        fxp.on = fxp.on ? 1 : 0;
+        ui.force = 1;
     }
     if (ui.layer && fxp_pick()) {                     /* PERFORM's big screens (the timers run on) */
         draw_fxpop();

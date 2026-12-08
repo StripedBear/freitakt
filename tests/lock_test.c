@@ -549,7 +549,8 @@ static void mlock_cost(void)                       /* host instructions: the loc
 }
 
 
-/* SLIDE (FREITAKT 2.0): a step with psl glides its locks over its length to the next ON step's value */
+/* SLIDE (FREITAKT 2.0): a step with psl glides its locks to the next ON step's value over every step until it (the
+ * steps on: 0 4 8 12, so step 4 glides over steps 4..7) */
 static int e1_at(uint32_t s, uint32_t into) { to_step(s, into); return trk[0].p[P_E1]; }
 static void slide_to_knob(void)
 {
@@ -558,13 +559,13 @@ static void slide_to_knob(void)
     lock_set(0, 4, P_E1, 100);
     trk[0].step[4].psl = 1;
     play();
-    a = e1_at(4, 100), m = e1_at(4, 2756), z = e1_at(4, 5300);
+    a = e1_at(4, 100), m = e1_at(6, 100), z = e1_at(7, 5300);
     ok = a >= 97 && m > 74 && m < 90 && z <= 68 && a > m && m > z;
-    ok &= e1_at(5, 100) == 64;
-    ok &= e1_at(4, 2756) == m;                     /* the next bar alike */
+    ok &= e1_at(8, 100) == 64;
+    ok &= e1_at(6, 100) == m;                      /* the next bar alike */
     stop();
     printf("      (slide 100 -> 64: %d %d %d)\n", a, m, z);
-    check("slide: step 4's lock 100 glides to the knob's 64 over step 4, the knob's value after it, every bar",
+    check("slide: step 4's lock 100 glides to the knob's 64 over steps 4..7, the knob's value at 8, every bar",
           ok && trk[0].p[P_E1] == 64);
 }
 static void slide_to_lock(void)
@@ -575,7 +576,7 @@ static void slide_to_lock(void)
     lock_set(0, 8, P_E1, 20);
     trk[0].step[4].psl = 1;
     play();
-    a = e1_at(4, 100), m = e1_at(4, 2756), z = e1_at(4, 5300);
+    a = e1_at(4, 100), m = e1_at(6, 100), z = e1_at(7, 5300);
     ok = a >= 97 && m > 50 && m < 70 && z <= 26;
     ok &= e1_at(8, 100) == 20 && e1_at(9, 100) == 64;
     stop();
