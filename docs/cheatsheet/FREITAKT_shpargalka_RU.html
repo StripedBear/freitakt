@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>FREITAKT — шпаргалка</title>
+<style>
+@page{size:A4;margin:9mm 9mm 10mm 9mm}
+*{box-sizing:border-box}
+body{margin:0;font:8.3pt/1.24 "Segoe UI",system-ui,sans-serif;color:#000}
+h1{font:800 15pt Consolas,monospace;margin:0 0 2px;letter-spacing:.05em}
+.sub{margin:0 0 6px;font-size:8pt}
+h2{font:700 10pt Consolas,monospace;background:#000;color:#fff;padding:2px 5px;margin:7px 0 3px;break-after:avoid}
+h3{font:700 8.8pt "Segoe UI",sans-serif;margin:5px 0 2px;border-bottom:1px solid #000;break-after:avoid}
+.cols{columns:2;column-gap:7mm}
+table{border-collapse:collapse;width:100%;margin:0 0 3px}
+td,th{border:1px solid #999;padding:1px 4px;vertical-align:top;text-align:left}
+th{background:#ddd;font-weight:700}
+tr{break-inside:avoid}
+td:first-child{white-space:nowrap;font-weight:600}
+.g td:first-child{font:700 8pt Consolas,monospace}
+b.k{font:700 8pt Consolas,monospace;border:1px solid #000;border-radius:2px;padding:0 2px;white-space:nowrap}
+p,ul{margin:2px 0 3px}ul{padding-left:14px}
+.box{border:1.5px solid #000;padding:3px 5px;margin:3px 0;break-inside:avoid}
+code{font:8pt Consolas,monospace;background:#eee;padding:0 2px}
+.pb{break-before:page}
+</style></head><body>
+
+<h1>FREITAKT 1.1.0 · шпаргалка</h1>
+<p class="sub"><b>Обозначения:</b> «+» — держать первую кнопку и нажать вторую. «тап» — короткое нажатие. «0,4 с» — держать столько времени. «шаг» — белая клавиша при <b>погашенной SEL</b> (KEYS выкл). «чёрная 1–6» — чёрные клавиши слева направо. Кнопки <b class="k">FX</b>, <b class="k">GLO</b>, <b class="k">SAVE</b> и <b class="k">SEQ</b> срабатывают на отпускании, поэтому их можно держать для комбинаций. <b class="k">EDIT</b> и <b class="k">LFO</b> срабатывают сразу при нажатии.</p>
+
+<div class="cols">
+
+<h2>ОБЩЕЕ</h2>
+<table>
+<tr><td>HOME</td><td>HOME ⇄ TRACKS (микшер)</td></tr>
+<tr><td>HOME 0,7 с</td><td>Меню устройства</td></tr>
+<tr><td>EDIT</td><td>Страницы SOUND (повтор — следующая)</td></tr>
+<tr><td>EDIT 0,4 с</td><td>Список пресетов</td></tr>
+<tr><td>ENV</td><td>Огибающие (ENV 1 / 2)</td></tr>
+<tr><td>ARP (тап)</td><td>ARP 1 / ARP 2</td></tr>
+<tr><td>FX (тап)</td><td>FILTER → FX → INSERT 1/2 → COMP 1/2</td></tr>
+<tr><td>FX 0,4 с</td><td>PERFORM (пока держишь; в меню PERFORM=PAGE — остаётся открытым)</td></tr>
+<tr><td>LFO</td><td>3 страницы LFO. OCT+ на LFO: режим RATE SYNC→HZ→TIME</td></tr>
+<tr><td>SEQ (тап)</td><td>PATTERN: LEN / DIV / SWG / MLEN</td></tr>
+<tr><td>GLO (тап)</td><td>MIDI OUT → DLY 1/2 → REVERB → CHORUS</td></tr>
+<tr><td>SAVE (тап)</td><td>PROJECT → TOOLS → COPY</td></tr>
+<tr><td>SELECT</td><td>Страница вперёд/назад; на TRACKS — BPM</td></tr>
+<tr><td>PRESETS</td><td>След./пред. пресет в выбранный трек</td></tr>
+<tr><td>ALGORITHM</td><td>KEYS вкл: выбор трека. KEYS выкл: NOTE трека или удержанных шагов</td></tr>
+<tr><td>SEL + чёрная 1–6</td><td>Выбрать трек</td></tr>
+<tr><td>SEL (тап)</td><td>KEYS вкл/выкл (горит = клавиши играют ноты)</td></tr>
+<tr><td>OCT- / OCT+</td><td>В KEYS — октава; на PATTERN/TRACKS — банк шагов</td></tr>
+<tr><td>OCT- в окне ручки</td><td>Отменить поворот (вернуть, как было)</td></tr>
+<tr><td>PLAY</td><td>Старт / стоп</td></tr>
+<tr><td>OCT+ / OCT- в диалоге</td><td>YES / NO</td></tr>
+<tr><td>LOAD, SAVE, PASTE, TOOLS</td><td>Два щелчка ручки за 1,5 с (первый пишет AGAIN:)</td></tr>
+</table>
+
+<h2>СЕКВЕНСОР</h2>
+<table>
+<tr><td>тап шага</td><td>Вкл/выкл шаг (выкл стирает его локи)</td></tr>
+<tr><td>шаг 0,3 с</td><td>Удержанный шаг: ручки меняют свойства шага</td></tr>
+<tr><td>шаг + KNOB 1</td><td>PROB: вероятность, 1-SHOT, A/B (1/2…8/8), FILL, !FILL<br><small>(на PATTERN и TRACKS)</small></td></tr>
+<tr><td>шаг + KNOB 2</td><td>RATCH: 1–4 удара на шаг</td></tr>
+<tr><td>шаг + KNOB 3</td><td>SLIDE: вправо — ON, влево — выкл. Локи шага плавно скользят к значениям следующего шага (ноты и PITCH тоже, на всех машинах)</td></tr>
+<tr><td>шаг + KNOB 4</td><td>NUDGE: сдвиг ±50 % шага</td></tr>
+<tr><td>шаг(и) + ALGORITHM</td><td>Нота шагов (C-1…G9)</td></tr>
+<tr><td>OCT+ + шаг</td><td>Акцент вкл/выкл. Держишь OCT+ — горят только акценты</td></tr>
+<tr><td>REC 0,4 с</td><td>FILL, пока держишь</td></tr>
+</table>
+<h3>Parameter lock / machine lock</h3>
+<table>
+<tr><td>шаг + любая ручка</td><td>Лок на этот шаг (любая страница: EDIT, ENV, FX, LFO, ARP). Видно <code>LOCK STEP n</code></td></tr>
+<tr><td>шаг + MODEL</td><td>Machine lock — другая машина на шаге (<code>MLOCK STEP n</code>)</td></tr>
+<tr><td>шаг + OCT- (тап)</td><td>Стереть локи шага на 4 ручках этой страницы</td></tr>
+<tr><td>шаг + OCT- 0,6 с</td><td>Стереть все локи шага</td></tr>
+</table>
+<h3>Копирование / очистка</h3>
+<table>
+<tr><td>шаг(и) + REC</td><td>Копировать шаги (от младшего до старшего удержанного)</td></tr>
+<tr><td>шаг + PLAY</td><td>Вставить с этого шага</td></tr>
+<tr><td>неск. шагов + PLAY</td><td>Залить диапазон копией</td></tr>
+<tr><td>SAVE + REC / PLAY</td><td>Копировать / вставить трек</td></tr>
+<tr><td>GLO + REC / PLAY</td><td>Копировать / вставить паттерн (текущую вариацию)</td></tr>
+<tr><td>REC + SEL 5 с</td><td>Очистить трек (отпустил раньше — отмена)</td></tr>
+<tr><td>SAVE → COPY</td><td>Паттерн в другую букву A–D</td></tr>
+</table>
+<p>Длина/сетка (SEQ): <b>LEN</b> 1–64, <b>DIV</b> 4BAR…1/32 и FIT: F4BR F2BR FBAR F1/2 (все LEN шагов ровно в 4 / 2 / 1 такт / полтакта), <b>SWG</b> свинг трека, <b>MLEN</b> общий рестарт всех треков (в 1/16). Общий свинг — HOME, KNOB 2.</p>
+
+<h2>ПАТТЕРНЫ · ВАРИАЦИИ · ЦЕПОЧКИ</h2>
+<p>4 паттерна <b>A–D</b> × 8 вариаций. Переключение при игре — в конце самого длинного трека (или на границе MLEN), при стопе — сразу.</p>
+<table>
+<tr><td>GLO + белая 1–4</td><td>Паттерн A–D в очередь</td></tr>
+<tr><td>GLO + чёрная 1–8</td><td>Вариация 1–8 в очередь</td></tr>
+<tr><td>та же клавиша ещё раз</td><td>Переключить на следующем шаге</td></tr>
+<tr><td>клавиша играющего</td><td>Отменить очередь</td></tr>
+<tr><td>SAVE 0,4 с</td><td>Карта переключения (вверху <code>CUE A1*</code>)</td></tr>
+<tr><td>GLO + A, ч1, B, ч3, A, ч2</td><td>Цепочка <code>A1 B3 A2</code>: включается, когда отпустил GLO</td></tr>
+</table>
+<p>Цепочка: до 16 звеньев, идёт по кругу, видна на HOME (<code>CH …</code>). Заканчивается по стопу, LOAD или одиночному переключению. <b>Не сохраняется.</b> Подсветка в карте: горит — есть, подмигивает — играет/загружен, мигает — в очереди, дышит — несохранённые правки.</p>
+
+<h2>MUTE · SOLO · ЗАПИСЬ</h2>
+<table>
+<tr><td>SEQ + чёрная 1–6</td><td>Mute (сразу или с такта — меню MUTE MODE)</td></tr>
+<tr><td>ARP + чёрная 1–6</td><td>Solo</td></tr>
+<tr><td>ARP + F#5 (чёрная 11)</td><td>Solo: TOGGLE ⇄ MOMENTARY</td></tr>
+<tr><td>ARP + белая (KEYS вкл)</td><td>Живой ретриггер ноты</td></tr>
+<tr><td>REC на TRACKS</td><td>Взвести выбранный трек</td></tr>
+<tr><td>REC на др. страницах</td><td>REC ALL — все треки</td></tr>
+</table>
+<p>Запись идёт только при PLAY. Играть: белые 1–6 на TRACKS, ноты в KEYS или внешнее MIDI. Квантование — меню REC QUANT. Ручки пишутся (motion), если трек взведён и идёт игра.</p>
+
+<h2>MIDI · BLUETOOTH</h2>
+<table>
+<tr><td>GLO → MIDI OUT</td><td>OUT куда · T1CH…T6CH канал трека · KBD · LOCL</td></tr>
+<tr><td>KBD = TRK / 1–16</td><td>Режим MIDI-клавиатуры, OCT ±4; LOCL OFF — FM-1 молчит</td></tr>
+<tr><td>Меню</td><td>CLOCK, MIDI SYNC, MIDI CHANNEL, MIDI ROUTE, MIDI THRU</td></tr>
+<tr><td>SAVE → COPY, KNOB 4</td><td>LEARN ON → тронуть цель → послать CC. OCT- стереть, OCT+ готово</td></tr>
+<tr><td>HOME 0,7 с → BLUETOOTH</td><td>OCT+ OPEN: вкл, роль, автостарт, устройства</td></tr>
+<tr><td>OCT- + OCT+ при старте</td><td>Пропустить автостарт BT</td></tr>
+</table>
+<p>FM-1 по Bluetooth виден как <code>Felucca FM-1</code>.</p>
+
+<h2>МЕНЮ (HOME 0,7 с)</h2>
+<p>SELECT — пункты, KNOB 1 или OCT+ — значение, OCT- — выход.</p>
+<table>
+<tr><td>COLOR</td><td>Цвет экрана</td></tr>
+<tr><td>SPEAKER EQ</td><td>FLAT / LOWCUT / BASS+ для динамика</td></tr>
+<tr><td>USB LEVEL</td><td>USB-аудио за ручкой MASTER или фиксированно</td></tr>
+<tr><td>PERFORM</td><td>HOLD (пока держишь FX) / PAGE</td></tr>
+<tr><td>ACCEL</td><td>Ускорение ручек</td></tr>
+<tr><td>BACKLIGHT</td><td>Подсветка клавиш</td></tr>
+<tr><td>CLOCK</td><td>Источник темпа INT / USB / TRS / BLE</td></tr>
+<tr><td>MIDI SYNC</td><td>Слать клок и старт/стоп</td></tr>
+<tr><td>MIDI CHANNEL</td><td>Входной канал</td></tr>
+<tr><td>MIDI ROUTE</td><td>NOTE — по MNOTE треков; SEL — в выбранный трек; TRACK — каналы 1–6 = треки 1–6</td></tr>
+<tr><td>METRONOME</td><td>Щелчок на долях</td></tr>
+<tr><td>MUTE MODE</td><td>NOW / BAR</td></tr>
+<tr><td>MIDI THRU</td><td>Пропускать вход на выход</td></tr>
+<tr><td>REC QUANT</td><td>Квантование записи</td></tr>
+<tr><td>HARDWARE CALIBRATION</td><td>Калибровка кнопок и ручек</td></tr>
+</table>
+
+<h2>PERFORM (FX 0,4 с)</h2>
+<table>
+<tr><td>KNOB 1–4</td><td>FILT (влево LPF, вправо HPF), CRUSH, THROW (вброс в DLY/REV), DEPTH / SHIMR</td></tr>
+<tr><td>чёрные 1–10</td><td>REPEAT 1/8, 1/16, 1/32, REVERSE, TAPE STOP, LPF, HPF, FREEZE, OCT UP, OCT DN</td></tr>
+<tr><td>белые 1–6</td><td>REPEAT STEP трека 1–6</td></tr>
+<tr><td>белые 13–16</td><td>Частота повтора 1/4…1/32</td></tr>
+<tr><td>FX + поворот SELECT</td><td>Вернуть в 0 последнюю крученую ручку FX</td></tr>
+<tr><td>FX + поворот PRESETS</td><td>Сбросить все FILT, CRUSH, THROW, DEPTH</td></tr>
+<tr><td>FX + OCT+</td><td>SCENE A: запомнить звук всех треков и ручки FX (только в RAM)</td></tr>
+<tr><td>FX + REC</td><td>SCENE B: запомнить вторую сцену (только в RAM)</td></tr>
+<tr><td>FX + крутить ALGORITHM</td><td>Кроссфейдер A ↔ B: плавные ручки смешиваются; машина, тип фильтра, режим ARP не меняются</td></tr>
+<tr><td>FX + OCT−</td><td>RELOAD A: вернуться к сцене A (шаги, локи, mute не трогаются)</td></tr>
+<tr><td>в проекте</td><td>FILT, CRUSH, THROW, DEPTH сохраняются SAVE и грузятся LOAD</td></tr>
+</table>
+
+<h2>ВКЛЮЧЕНИЕ</h2>
+<table>
+<tr><td>держать SEQ</td><td>SAFE START (без звука, готов к обновлению по USB)</td></tr>
+<tr><td>держать OCT- + OCT+</td><td>Калибровка</td></tr>
+<tr><td>любая клавиша</td><td>Пропустить заставку</td></tr>
+</table>
+
+</div>
+
+<h2>СОКРАЩЕНИЯ НА ЭКРАНАХ</h2>
+<div class="cols">
+
+<h3>Строка HOME и сообщения</h3>
+<table class="g">
+<tr><td>P1 V2 T6 L1</td><td>Паттерн (1–4 = A–D) · вариация · выбранный трек · банк шагов</td></tr>
+<tr><td>CH A1 B3</td><td>Цепочка (текущее звено инверсно)</td></tr>
+<tr><td>CPU</td><td>Загрузка процессора</td></tr>
+<tr><td>CUE A1*</td><td>Карта переключения, * — в очереди</td></tr>
+<tr><td>LOCK STEP n</td><td>Ставишь лок на шаг n</td></tr>
+<tr><td>MLOCK</td><td>Machine lock</td></tr>
+<tr><td>REC ALL / ARMED</td><td>Взведены все треки / трек</td></tr>
+<tr><td>LOCKS FULL</td><td>Кончилась память локов (1024 на паттерн)</td></tr>
+<tr><td>SLOT A EMPTY</td><td>Паттерн A пустой</td></tr>
+<tr><td>AGAIN:</td><td>Щёлкни ручкой ещё раз для подтверждения</td></tr>
+</table>
+
+<h3>Общие ручки трека (SOUND)</h3>
+<table class="g">
+<tr><td>MODEL</td><td>Машина (тип звука)</td></tr>
+<tr><td>NOTE</td><td>Нота трека / шага (C#4)</td></tr>
+<tr><td>NLEN</td><td>Длина ноты в шагах (1…64, INF)</td></tr>
+<tr><td>PITCH</td><td>Строй машины, ±24 полутона</td></tr>
+<tr><td>DECAY</td><td>Затухание</td></tr>
+<tr><td>LVL</td><td>Громкость трека</td></tr>
+<tr><td>PAN</td><td>Панорама</td></tr>
+<tr><td>MNOTE</td><td>MIDI-нота трека (для ударных в MIDI OUT и маршрута NOTE)</td></tr>
+<tr><td>CHOKE</td><td>Группа глушения 1–4: удар одного трека глушит другие в группе (открытый хэт ↔ закрытый)</td></tr>
+<tr><td>PRIO</td><td>Приоритет голоса HIGH/LOW, когда голосов не хватает</td></tr>
+</table>
+
+<h3>ENV</h3>
+<table class="g">
+<tr><td>ATK / ATTACK</td><td>Атака (нарастание)</td></tr>
+<tr><td>SUS</td><td>Уровень удержания</td></tr>
+<tr><td>REL</td><td>Затухание после отпускания</td></tr>
+<tr><td>FDEC</td><td>Спад огибающей фильтра (Filter DECay)</td></tr>
+</table>
+
+<h3>ARP</h3>
+<table class="g">
+<tr><td>MODE</td><td>OFF · RTRG (ретриггер одной ноты) · ARP1 (аккорд от ноты шага) · ARP2 (по зажатым клавишам)</td></tr>
+<tr><td>RATE</td><td>Частота повторов (4T, 8T, 16T — триоли)</td></tr>
+<tr><td>GATE</td><td>Длина каждого повтора, %</td></tr>
+<tr><td>FADE</td><td>Повторы тише (−) или громче (+)</td></tr>
+<tr><td>DIR</td><td>Направление: UP, DOWN, UPDN (вверх-вниз), RND (случайно)</td></tr>
+<tr><td>CHORD</td><td>Аккорд ARP1: OCT, 5TH, MAJ, MIN, SUS4, MAJ7, MIN7, DOM7</td></tr>
+<tr><td>RANGE</td><td>Диапазон, октав</td></tr>
+</table>
+
+<h3>FX трека</h3>
+<table class="g">
+<tr><td>TYPE (фильтр)</td><td>LP низкие, BP полоса, HP высокие, NOT режекторный</td></tr>
+<tr><td>CUT / RESO</td><td>Срез / резонанс</td></tr>
+<tr><td>ENV</td><td>Насколько огибающая (FDEC) двигает срез</td></tr>
+<tr><td>DST CHO DLY REV</td><td>Посылы: дисторшн, хорус, дилей, реверб</td></tr>
+<tr><td>TYPE (инсерт)</td><td>SOFT/HARD — перегруз, FOLD — фолдер, FUZZ, CRUSH — биткрашер, PHASR — фэйзер, FLANG — флэнжер, CHOR — хорус</td></tr>
+<tr><td>A / B / C</td><td>Ручки инсерта: DRIVE TONE LEVEL · BITS RATE LPF · RATE DEPTH FDBK</td></tr>
+<tr><td>MIX</td><td>Сухой/мокрый инсерт</td></tr>
+<tr><td>SRR</td><td>Sample Rate Reduction — понижение частоты дискр.</td></tr>
+</table>
+
+<h3>COMP (общий, сайдчейн)</h3>
+<table class="g">
+<tr><td>SRC</td><td>Трек-источник дакинга (T1–T6)</td></tr>
+<tr><td>THRSH</td><td>Порог</td></tr>
+<tr><td>RATIO</td><td>Степень сжатия</td></tr>
+<tr><td>ATK / REL</td><td>Атака / восстановление</td></tr>
+<tr><td>KNEE</td><td>Колено HARD / SOFT</td></tr>
+<tr><td>MKUP</td><td>Make-up — подъём громкости после сжатия</td></tr>
+<tr><td>GHOST</td><td>Заглушённый источник: MUTE — не качает, KEEP — качает, HIDE — не звучит никогда, только качает</td></tr>
+<tr><td>DUCK</td><td>Белые 1–6: какие треки «приседают»</td></tr>
+</table>
+
+<h3>LFO</h3>
+<table class="g">
+<tr><td>WAVE</td><td>SQUAR, SAW, RSAW (обратная пила), SINE, TRI, S&amp;H (ступеньки), WANDR (блуждание), EXP+/EXP−, RWALK (случайное блуждание)</td></tr>
+<tr><td>MORPH</td><td>Изменение формы волны</td></tr>
+<tr><td>PHASE</td><td>Стартовая фаза</td></tr>
+<tr><td>TRIG</td><td>FREE — свободно; HIT — рестарт на ударе; PLAY — рестарт по PLAY</td></tr>
+<tr><td>MODE</td><td>SYNC (от темпа) · HZ · TIME</td></tr>
+<tr><td>SLOT / SRC / DEST / DEPTH</td><td>Назначение 1–4 · источник · куда (F.CUT, F.RES…) · глубина</td></tr>
+</table>
+
+<h3>GLO</h3>
+<table class="g">
+<tr><td>OUT</td><td>MIDI OUT: OFF / USB / BLE / BOTH</td></tr>
+<tr><td>T1CH…T6CH</td><td>MIDI-канал трека</td></tr>
+<tr><td>KBD</td><td>MIDI-клавиатура: канал (TRK — канал трека)</td></tr>
+<tr><td>LOCL</td><td>Local: OFF — FM-1 сам не звучит</td></tr>
+<tr><td>TIME FDBK</td><td>Дилей: время, обратная связь</td></tr>
+<tr><td>COLR</td><td>Окраска (тембр) повторов дилея</td></tr>
+<tr><td>MODE</td><td>Дилей NORM / PING (пинг-понг)</td></tr>
+<tr><td>TYPE SIZE DAMP</td><td>Реверб: ROOM/SPRNG(пружина)/HALL, размер, глушение высоких</td></tr>
+<tr><td>CRT CDP</td><td>Хорус: Chorus RaTe — скорость, Chorus DePth — глубина</td></tr>
+</table>
+
+<h3>SEQ / шаг</h3>
+<table class="g">
+<tr><td>LEN DIV SWG</td><td>Длина трека · сетка · свинг трека</td></tr>
+<tr><td>MLEN</td><td>Master Length — общий рестарт</td></tr>
+<tr><td>F1/2 FBAR F2BR F4BR</td><td>FIT: все шаги ровно в ½ / 1 / 2 / 4 такта</td></tr>
+<tr><td>PROB RATCH SLIDE NUDGE</td><td>Вероятность · дробь · скольжение параметров · сдвиг во времени</td></tr>
+</table>
+
+<h3>Ручки машин (после PITCH и DECAY)</h3>
+<table class="g">
+<tr><td>TONE</td><td>Тембр / яркость</td></tr>
+<tr><td>SWEEP</td><td>Глубина падения высоты в начале удара (бочки, FM)</td></tr>
+<tr><td>SWPT</td><td>Sweep Time — время этого падения (K909)</td></tr>
+<tr><td>SDEC</td><td>Время свипа (BDTRX); у RSEFM — затухание второго тона</td></tr>
+<tr><td>DIP</td><td>Провал высоты (K808)</td></tr>
+<tr><td>CLICK / CLIC</td><td>Щелчок атаки</td></tr>
+<tr><td>DRIVE · DIST · CLIP</td><td>Перегруз · дисторшн · жёсткое срезание</td></tr>
+<tr><td>PUNCH</td><td>Плотная атака (первый период — импульс)</td></tr>
+<tr><td>SUB</td><td>Субгармоники (BDTRX)</td></tr>
+<tr><td>NOISE / NOIS</td><td>Уровень шума</td></tr>
+<tr><td>NDEC</td><td>Затухание шума</td></tr>
+<tr><td>RAMP</td><td>Подъём высоты в атаке (B2TRX, BDEFM, TMEFM, TMTRX, CGTRX)</td></tr>
+<tr><td>RDEC</td><td>Ramp DECay — скорость, с которой этот подъём уходит</td></tr>
+<tr><td>HOLD</td><td>Удержание полной громкости перед затуханием</td></tr>
+<tr><td>TICK</td><td>Короткий щелчок (B2TRX)</td></tr>
+<tr><td>DIRT</td><td>Огрубление (квантование) синуса</td></tr>
+<tr><td>MOD</td><td>Глубина FM-модуляции</td></tr>
+<tr><td>MFRQ</td><td>Mod FReQuency — частота модулятора</td></tr>
+<tr><td>MDEC</td><td>Mod DECay — затухание модуляции</td></tr>
+<tr><td>MFB / FB / FBK</td><td>FeedBack — обратная связь (грязь, шум)</td></tr>
+<tr><td>INDEX · RATIO</td><td>FM: глубина · отношение частот</td></tr>
+<tr><td>VEL</td><td>Насколько сила удара добавляет INDEX (FM)</td></tr>
+<tr><td>SNAP</td><td>Шумовая «пружинка» малого / резкость</td></tr>
+<tr><td>BODY</td><td>Тело малого (S909)</td></tr>
+<tr><td>NTONE</td><td>Noise TONE — тембр шума малого</td></tr>
+<tr><td>BUMP</td><td>Короткий подъём высоты в атаке</td></tr>
+<tr><td>BENV</td><td>Bump ENVelope — время BUMP (SDTRX)</td></tr>
+<tr><td>CLPS</td><td>Число хлопков клэпа (CPEFM)</td></tr>
+<tr><td>CDEC</td><td>Интервал / затухание хлопков</td></tr>
+<tr><td>CLPY</td><td>«Клэповость» — громкость первых хлопков (CPTRX)</td></tr>
+<tr><td>HARD</td><td>Жёсткость / резонанс (CPTRX, SHTRX)</td></tr>
+<tr><td>ROOM RSIZ RTUN</td><td>Встроенная комната клэпа: уровень, размер, тон</td></tr>
+<tr><td>SPRD</td><td>SPReaD — разброс хлопков (C909)</td></tr>
+<tr><td>TAIL</td><td>Хвост (клэп, ковбелл)</td></tr>
+<tr><td>ATT · REV · RATL</td><td>Шейкер (SHTRX): атака · второй «отскок» · дребезг</td></tr>
+<tr><td>DAMP</td><td>Приглушение / дробность</td></tr>
+<tr><td>SNAR SPTC SMOD</td><td>Второй тон RSEFM: уровень · высота · модуляция</td></tr>
+<tr><td>HPF · LPF</td><td>Срез низких · срез высоких</td></tr>
+<tr><td>TREM · TFRQ</td><td>Тремоло: глубина · частота (HHEFM)</td></tr>
+<tr><td>GAP</td><td>Затухание после удержания (хэты TRX)</td></tr>
+<tr><td>MTAL</td><td>Металл ↔ шум (хэты TRX)</td></tr>
+<tr><td>RICH TOP TTUN SIZE PEAK</td><td>Тарелка CYTRX: насыщенность · верх · его частота · размер · пик</td></tr>
+<tr><td>BRITE · BAL</td><td>Яркость · баланс (хэты/тарелка 808)</td></tr>
+<tr><td>DUAL ENH TUNE2</td><td>Клейвз CLTRX: задержка 2-го тона · усиление · высота 2-го тона</td></tr>
+<tr><td>ENH · PTCH</td><td>Ковбелл CBTRX: резонанс · своя мелкая подстройка</td></tr>
+<tr><td>DTYP</td><td>Тип перегруза (TMTRX, CGTRX)</td></tr>
+<tr><td>DROP</td><td>Падение высоты (TOM, CONGA, RIM, CLAVE)</td></tr>
+<tr><td>SLAP</td><td>Шлепок (CONGA)</td></tr>
+<tr><td>HEAD POS BEND STICK</td><td>SKIN: тип мембраны · место удара · падение высоты · звук палочки</td></tr>
+<tr><td>CUTOF RESO ENVMD ACCNT</td><td>ACID: срез · резонанс · глубина огибающей · сила акцента</td></tr>
+<tr><td>WAVE</td><td>Форма волны (SAW/SQR/SIN)</td></tr>
+<tr><td>INV</td><td>CHORD: обращение аккорда</td></tr>
+<tr><td>DETUNE</td><td>CHORD: расстройка нот</td></tr>
+<tr><td>SET SLOT START END</td><td>SAMPL: набор · сэмпл · начало · конец</td></tr>
+<tr><td>PLAY CUT LOOP</td><td>SAMPL: KEY/CHOP · срез · петля OFF/FWD/PING</td></tr>
+</table>
+
+<h3>Машины (MODEL)</h3>
+<table class="g">
+<tr><td>…TRX</td><td>Цифровая классика (909-подобные): BD бочка, SD малый, TM том, CG конга, CP клэп, RS рим, CB ковбелл, CH/OH закр./откр. хэт, CY тарелка, SH шейкер, CL клейвз, B2 вторая бочка</td></tr>
+<tr><td>…EFM</td><td>Те же инструменты, FM-синтез</td></tr>
+<tr><td>K/S/C 808, 909</td><td>Бочка / малый / клэп</td></tr>
+<tr><td>HATC HATO CYMB COWB</td><td>Хэт закр. / откр., тарелка, ковбелл (808)</td></tr>
+<tr><td>BOOM PUNCH SNAP CRACK</td><td>Аналоговая / синтетическая бочка, аналоговый / синт. малый</td></tr>
+<tr><td>METAL HISS SKIN</td><td>Металл, шумовой хэт, мембрана</td></tr>
+<tr><td>FM ACID CHORD SAMPL</td><td>FM-перкуссия, басовая 303, аккорды, сэмплер</td></tr>
+</table>
+
+</div>
+</body></html>

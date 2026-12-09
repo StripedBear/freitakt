@@ -10,5 +10,6 @@
   "sounds": "licensed: Hügelton Sample Pack (Felucca Assets, Hügelton Instruments, see LICENSING.md); instrument samples CC0: Versilian Studios VSCO-2 CE / VCSL",
   "play": "https://stripedbear.github.io/freitakt/",
   "video": "https://www.youtube.com/watch?v=XUz7LsQ_Cug",
-  "editor": "https://stripedbear.github.io/freitakt/webapp/editor/"
+  "editor": "https://stripedbear.github.io/freitakt/webapp/editor/",
+  "cheat": "https://github.com/StripedBear/freitakt/blob/main/docs/cheatsheet/FREITAKT_cheatsheet_EN.pdf"
 }
