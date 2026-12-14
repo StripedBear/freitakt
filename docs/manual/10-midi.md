@@ -5,7 +5,7 @@
 
 - **USB MIDI** appears as **Hortator** (earlier versions: Felucca) in a DAW, AUM or Audio MIDI Setup. While an update is being written it appears as **Felucca Update**.
 - **TRS jack**: MIDI in only. The FM-1's TRS jack is an input, so there is no TRS out.
-- **Bluetooth MIDI** in the Bluetooth version (see that section).
+- **Bluetooth MIDI** in the Bluetooth version (see that section; not released for FREITAKT yet).
 
 ## MIDI settings
 

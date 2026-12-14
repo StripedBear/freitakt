@@ -551,6 +551,7 @@ Then choose a target (turn a knob, press PLAY, REC, ALGORITHM or a PERFORM key) 
 
 <h3 id="bt">Bluetooth MIDI</h3>
 {{screen:bt/00_menu.png|MENU: BLUETOOTH}}
+<p><b>Not available in FREITAKT yet.</b> This section is inherited from Hortator, the firmware FREITAKT is based on. In FREITAKT the Bluetooth build is still in development: current releases contain only the plain USB version, with no <code>-bluetooth.fwsc</code> file. It will be released after it has been fully tested on the device. Until then, the original Hortator releases include an experimental Bluetooth build: https://github.com/DeadActive/hortator/releases</p>
 <p>Only in a build with Bluetooth. Menu (hold <kbd>HOME</kbd>) → item <code>BLUETOOTH</code> → <kbd>OCT+</kbd> OPEN.
 This page turns on Bluetooth and sets the role, autostart and saved devices; <kbd>OCT-</kbd> is back, <kbd>OCT+</kbd> is OK.
 To a computer or tablet the FM-1 appears as <b>Felucca FM-1</b>. Messages: <code>BT CONNECTED</code> / <code>BT LOST</code>.

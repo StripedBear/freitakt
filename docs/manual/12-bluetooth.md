@@ -3,7 +3,9 @@
 
 ## Overview
 
-Each release has a second version, **Hortator + Bluetooth MIDI** (experimental). The installer offers it next to the plain one; the release has it as `hortator-X.Y.Z-bluetooth.fwsc`. Everything in the manual works the same in it, except what is listed under *What it leaves out*. Bluetooth is **off at every power-on** unless you set AUTOSTART ON; it runs only after you turn it on, until the FM-1 is switched off. The plain version never enables the radio.
+> **Not available in FREITAKT yet.** This chapter is inherited from Hortator, the firmware FREITAKT is based on. In FREITAKT the Bluetooth version is still in development: current releases contain only the plain USB version, with no `-bluetooth.fwsc` file. It will be released after it has been fully tested on the device. Until then, the original Hortator releases include an experimental Bluetooth build: https://github.com/DeadActive/hortator/releases
+
+In Hortator, each release has a second version, **Hortator + Bluetooth MIDI** (experimental). The installer offers it next to the plain one; the release has it as `hortator-X.Y.Z-bluetooth.fwsc`. Everything in the manual works the same in it, except what is listed under *What it leaves out*. Bluetooth is **off at every power-on** unless you set AUTOSTART ON; it runs only after you turn it on, until the FM-1 is switched off. The plain version never enables the radio.
 
 ### What Bluetooth adds
 

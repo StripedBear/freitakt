@@ -553,6 +553,7 @@ HOME показывает <code>MIDI KBD CH1 OCT+1</code> (<code>CH-</code>, е�
 
 <h3 id="bt">Bluetooth MIDI</h3>
 {{screen:bt/00_menu.png|MENU: BLUETOOTH}}
+<p><b>В FREITAKT пока недоступно.</b> Этот раздел унаследован от Hortator, на котором основан FREITAKT. Сборка FREITAKT с Bluetooth ещё в разработке: в текущих релизах есть только обычная USB-версия, файла <code>-bluetooth.fwsc</code> нет. Она выйдет после полноценной проверки на устройстве. Пока экспериментальная Bluetooth-сборка есть в релизах оригинального Hortator: https://github.com/DeadActive/hortator/releases</p>
 <p>Только в сборке с Bluetooth. Меню (удержание <kbd>HOME</kbd>) → пункт <code>BLUETOOTH</code> → <kbd>OCT+</kbd> OPEN.
 На этой странице включается Bluetooth, роль, автостарт и сохранённые устройства; <kbd>OCT-</kbd> — назад, <kbd>OCT+</kbd> — OK.
 Для компьютера или планшета FM-1 виден как <b>Felucca FM-1</b>. Сообщения <code>BT CONNECTED</code> / <code>BT LOST</code>.
