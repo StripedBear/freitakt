@@ -49,7 +49,7 @@ static void test_descriptors(void)
     char name[96];
 
     check("device descriptor: 18 bytes, type 1, EP0 64", DEV_DESC[0] == 18 && DEV_DESC[1] == 1 && DEV_DESC[7] == 64);
-    check("bcdDevice bumped for the audio input (x.1x)", (DEV_DESC[12] & 0xF0u) == 0x10u && DEV_DESC[13] == 3);
+    check("bcdDevice bumped for the audio input, MIDI after it (x.3x)", (DEV_DESC[12] & 0xF0u) == 0x30u && DEV_DESC[13] == 3);
     check(T_CDC ? "device class misc / IAD (EF 02 01)" : "device class 0 (per interface)",
           T_CDC ? DEV_DESC[4] == 0xEF && DEV_DESC[5] == 2 && DEV_DESC[6] == 1 : DEV_DESC[4] == 0);
     check("configuration: type 2, wTotalLength = the bytes sent", c[1] == 2 && total == n);
@@ -149,6 +149,9 @@ static void test_descriptors(void)
     check("AC header: UAC 1.00, length 8 + collection", ac_ok);
     check("AC header wTotalLength = the class-specific AC descriptors", ac_len_left == 0 && ac_total == ac_wt);
     check("AC collection: the MIDI and audio streaming interfaces", coll_ok);
+    check("macOS 13-15 order: 0 audio control, 1 audio streaming, 2 MIDI; AS listed first",
+          if_class[0] == 1 && if_sub[0] == 1 && if_class[1] == 1 && if_sub[1] == 2 && if_class[2] == 1 &&
+          if_sub[2] == 3 && ncoll == 2 && coll[0] == 1 && coll[1] == 2);
     check("input terminal 1: 2 ch, L R, not USB streaming", it_ok);
     check("output terminal 2: USB streaming, source 1", ot_ok);
     check("AS alt 0 has no endpoint", alt0_ok);

@@ -5,6 +5,11 @@ released yet are listed under Unreleased.
 
 ## Unreleased
 
+- **USB audio on macOS** (fix, not yet tested on a Mac): the FM-1 now lists its audio interfaces before MIDI in the USB
+  descriptor (audio control, audio streaming, then MIDI), and the descriptor's bcdDevice is bumped so the Mac reads the
+  new layout instead of a cached one. macOS 13-15 ignored the audio input with the old order; MIDI was unaffected. The
+  same fix was made in Skiff 2.2 and JIANT.
+
 ## FREITAKT 1.1.0 - 2026-12-08
 
 - **Scenes A/B with a crossfader**, Octatrack-style: FX + OCT+ stores scene A, FX + REC stores scene B, FX + a turn
