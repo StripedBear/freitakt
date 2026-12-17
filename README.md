@@ -72,6 +72,15 @@ To build it from source: `sh tests/run_tests.sh` (makes the screenshots), then
 `python3 tools/make_manual_html.py --lang en` → `build/FREITAKT_manual_EN.html`.
 The chapter sources are in [docs/manual](docs/manual).
 
+## Roadmap
+
+Planned for the next update (after Christmas):
+
+- [ ] USB audio on macOS: the FM-1 is not recognised as an audio device on a Mac (fix written, testing)
+- [ ] Bluetooth build: test on the device and release it
+- [ ] Trig conditions A/B (2/2, 4/4, 8/8...) are reset by the master length (MLEN) and may never fire
+- [ ] Manual: KNOB 3 on a held step is SLIDE, not ACCENT (accent is OCT+ and the step)
+
 ## Build
 
 See [BUILDING.md](BUILDING.md) (JieLi toolchain, `./build.sh`, host tests in `tests/`).
