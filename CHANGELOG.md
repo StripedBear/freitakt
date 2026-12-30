@@ -5,6 +5,11 @@ released yet are listed under Unreleased.
 
 ## Unreleased
 
+## FREITAKT 1.2.0 beta - 2026-12-30
+
+A beta: the fixes below are not yet checked on the FM-1 by the author (the macOS audio fix is confirmed by a
+tester). The device shows `1.2-BETA`.
+
 - **USB audio on macOS** (fix, confirmed by a tester on an M1 MacBook Pro, macOS 14.6): the FM-1 now lists its audio
   interfaces before MIDI in the USB descriptor (audio control, audio streaming, then MIDI), numbered and also sent in
   that order, and bcdDevice is 3.40 (3.41 with the console) so the Mac reads the new layout instead of a cached one.

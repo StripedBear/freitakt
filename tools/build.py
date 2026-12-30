@@ -455,6 +455,12 @@ def mmio_check():
     return errors
 
 
+def ble_name(name):
+    """felucca.fwsc -> felucca-ble.fwsc, freitakt-1.2-beta.fwsc -> freitakt-ble-1.2-beta.fwsc"""
+    base = re.match(r"[a-z]+", name)[0]
+    return base + "-ble" + name[len(base):]
+
+
 def drum_label():
     """drum-<version>+<commit>, -dirty when tracked files differ from it: the installer names the exact source
     it ships (docs/VERSIONING.md)"""
@@ -484,16 +490,16 @@ def main():
         if not m:
             raise SystemExit(f"--release {a.release}: use X.Y or X.Y-suffix, one digit each")
         VERSION = a.release.upper() if "BETA" in a.release.upper() else a.release.upper() + " BETA"
-        name = f"felucca-{a.release}.fwsc"
+        name = f"freitakt-{a.release}.fwsc"         # the release file's own name (2026-12-30: not felucca-)
     if ble:                         # a gated BLE build (gates 1-5) may be packaged, named as one
-        name = name.replace("felucca", "felucca-ble", 1)
+        name = ble_name(name)
     ble_pkg = None
     if os.environ.get("DRUM_BUNDLE") == "1" and os.environ.get("DRUM_PACKAGE") == "1":
         # one release, two versions (2026-10-09): the Bluetooth package first, in its own run (every BLE check and
         # gate), then this default build; the site offers both
         if ble:
             raise SystemExit("build: DRUM_BUNDLE=1 makes the Bluetooth package itself; leave FELUCCA_BLE unset")
-        ble_pkg = OUT / name.replace("felucca", "felucca-ble", 1).replace(".fwsc", "-UNTESTED.fwsc")
+        ble_pkg = OUT / ble_name(name).replace(".fwsc", "-UNTESTED.fwsc")
         ble_pkg.unlink(missing_ok=True)             # never a stale one
         env = {k: v for k, v in os.environ.items() if k not in ("DRUM_BUNDLE", "FELUCCA_CORE_REF", "BLE_MEASURE")}
         env.update(FELUCCA_BLE="1", DRUM_SITE="0")
