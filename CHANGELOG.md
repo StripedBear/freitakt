@@ -5,10 +5,13 @@ released yet are listed under Unreleased.
 
 ## Unreleased
 
-- **USB audio on macOS** (fix, not yet tested on a Mac): the FM-1 now lists its audio interfaces before MIDI in the USB
-  descriptor (audio control, audio streaming, then MIDI), and the descriptor's bcdDevice is bumped so the Mac reads the
-  new layout instead of a cached one. macOS 13-15 ignored the audio input with the old order; MIDI was unaffected. The
-  same fix was made in Skiff 2.2 and JIANT.
+- **USB audio on macOS** (fix, confirmed by a tester on an M1 MacBook Pro, macOS 14.6): the FM-1 now lists its audio
+  interfaces before MIDI in the USB descriptor (audio control, audio streaming, then MIDI), numbered and also sent in
+  that order, and bcdDevice is 3.40 (3.41 with the console) so the Mac reads the new layout instead of a cached one.
+  macOS 13-15 ignored the audio input with the old order; MIDI was unaffected. The first test build (3.30/3.31)
+  renumbered the interfaces but still sent them as audio control, MIDI, audio streaming, which macOS also ignored;
+  `tests/uac_test.c` now checks the order in the bytes, not only the numbers. Thanks to syndband-stack for finding it.
+  The same fix was made in Skiff 2.2 and JIANT.
 
 ## FREITAKT 1.1.0 - 2026-12-08
 

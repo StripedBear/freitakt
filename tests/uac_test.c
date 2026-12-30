@@ -40,6 +40,7 @@ static void test_descriptors(void)
 {
     const uint8_t *c = CFG_DESC;
     uint32_t total = le16(c + 2), n = sizeof CFG_DESC, off, nif = 0, i;
+    int seq_ok = 1;                                    /* interfaces appear in the bytes as 0, 1, 2... */
     int lens_ok = 1, eps_ok = 1, ac_ok = 0, it_ok = 0, ot_ok = 0, asg_ok = 0, fmt_ok = 0, iso_ok = 0, csep_ok = 0;
     int alt0_ok = 0, iad_ok = 1, midi_ok = 0, dup_ok = 1, coll_ok = 0;
     uint8_t seen_if[16] = {0}, if_class[16] = {0}, if_sub[16] = {0};
@@ -49,7 +50,7 @@ static void test_descriptors(void)
     char name[96];
 
     check("device descriptor: 18 bytes, type 1, EP0 64", DEV_DESC[0] == 18 && DEV_DESC[1] == 1 && DEV_DESC[7] == 64);
-    check("bcdDevice bumped for the audio input, MIDI after it (x.3x)", (DEV_DESC[12] & 0xF0u) == 0x30u && DEV_DESC[13] == 3);
+    check("bcdDevice bumped for the audio input, MIDI after it (x.4x)", (DEV_DESC[12] & 0xF0u) == 0x40u && DEV_DESC[13] == 3);
     check(T_CDC ? "device class misc / IAD (EF 02 01)" : "device class 0 (per interface)",
           T_CDC ? DEV_DESC[4] == 0xEF && DEV_DESC[5] == 2 && DEV_DESC[6] == 1 : DEV_DESC[4] == 0);
     check("configuration: type 2, wTotalLength = the bytes sent", c[1] == 2 && total == n);
@@ -79,6 +80,8 @@ static void test_descriptors(void)
         case 4:
             if (cur_if >= 0 && got_eps != cur_neps)
                 eps_ok = 0;
+            if (d[2] < cur_if || d[2] > cur_if + 1)
+                seq_ok = 0;                            /* macOS reads them in the order sent */
             cur_if = d[2];
             cur_alt = d[3];
             cur_neps = d[4];
@@ -149,6 +152,7 @@ static void test_descriptors(void)
     check("AC header: UAC 1.00, length 8 + collection", ac_ok);
     check("AC header wTotalLength = the class-specific AC descriptors", ac_len_left == 0 && ac_total == ac_wt);
     check("AC collection: the MIDI and audio streaming interfaces", coll_ok);
+    check("interfaces sent in order 0, 1, 2... (not only numbered so)", seq_ok);
     check("macOS 13-15 order: 0 audio control, 1 audio streaming, 2 MIDI; AS listed first",
           if_class[0] == 1 && if_sub[0] == 1 && if_class[1] == 1 && if_sub[1] == 2 && if_class[2] == 1 &&
           if_sub[2] == 3 && ncoll == 2 && coll[0] == 1 && coll[1] == 2);
