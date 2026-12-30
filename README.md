@@ -20,6 +20,17 @@ Model:Cycles workflow:
 > sequencer and the interface. All credit for the base goes to the original authors.
 > The original Hortator README is kept in [docs/HORTATOR_README.md](docs/HORTATOR_README.md).
 
+## Releases
+
+| | Version | What it is |
+|---|---|---|
+| **Stable** | [1.1.0](https://github.com/StripedBear/freitakt/releases/tag/v1.1.0) | the tested release, recommended |
+| **Pre-release** | [1.2.0 beta](https://github.com/StripedBear/freitakt/releases/tag/v1.2.0-beta) | USB audio on macOS, the chosen bank stays on every page (issue #4). Not yet tested on the FM-1 by the author |
+
+The beta is for those who need the Mac fix now. If something breaks, install 1.1.0 again the same way and
+please [open an issue](https://github.com/StripedBear/freitakt/issues). All releases:
+[github.com/StripedBear/freitakt/releases](https://github.com/StripedBear/freitakt/releases).
+
 ## What is different from Hortator
 
 | | Hortator | FREITAKT |
@@ -43,17 +54,6 @@ Model:Cycles workflow:
 | MIDI | in, clock, learn | + **MIDI OUT** of the sequencer, **MIDI keyboard** mode, **.mid export** in the web editor |
 
 FREITAKT cannot read projects saved by the 8-track Hortator (different format).
-
-## Releases
-
-| | Version | What it is |
-|---|---|---|
-| **Stable** | [1.1.0](https://github.com/StripedBear/freitakt/releases/tag/v1.1.0) | the tested release, recommended |
-| **Pre-release** | [1.2.0 beta](https://github.com/StripedBear/freitakt/releases/tag/v1.2.0-beta) | USB audio on macOS, the chosen bank stays on every page (issue #4). Not yet tested on the FM-1 by the author |
-
-The beta is for those who need the Mac fix now. If something breaks, install 1.1.0 again the same way and
-please [open an issue](https://github.com/StripedBear/freitakt/issues). All releases:
-[github.com/StripedBear/freitakt/releases](https://github.com/StripedBear/freitakt/releases).
 
 ## Install
 
