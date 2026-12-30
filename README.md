@@ -44,6 +44,17 @@ Model:Cycles workflow:
 
 FREITAKT cannot read projects saved by the 8-track Hortator (different format).
 
+## Releases
+
+| | Version | What it is |
+|---|---|---|
+| **Stable** | [1.1.0](https://github.com/StripedBear/freitakt/releases/tag/v1.1.0) | the tested release, recommended |
+| **Pre-release** | [1.2.0 beta](https://github.com/StripedBear/freitakt/releases/tag/v1.2.0-beta) | USB audio on macOS, the chosen bank stays on every page (issue #4). Not yet tested on the FM-1 by the author |
+
+The beta is for those who need the Mac fix now. If something breaks, install 1.1.0 again the same way and
+please [open an issue](https://github.com/StripedBear/freitakt/issues). All releases:
+[github.com/StripedBear/freitakt/releases](https://github.com/StripedBear/freitakt/releases).
+
 ## Install
 
 1. Charge the FM-1 and use a data USB cable.
@@ -76,7 +87,9 @@ The chapter sources are in [docs/manual](docs/manual).
 
 Planned for the next update (after Christmas):
 
-- [ ] USB audio on macOS: the FM-1 is not recognised as an audio device on a Mac (fix written, testing)
+- [x] USB audio on macOS: the FM-1 is now an audio input on a Mac (in the 1.2.0 beta, confirmed by a tester)
+- [x] The chosen bank (OCT- / OCT+) stays on every page, so locks on steps 17-64 land where you chose (in the 1.2.0 beta, issue #4)
+- [ ] Test the 1.2.0 beta on the device and release it as stable
 - [ ] Bluetooth build: test on the device and release it
 - [ ] Trig conditions A/B (2/2, 4/4, 8/8...) are reset by the master length (MLEN) and may never fire
 - [ ] Manual: KNOB 3 on a held step is SLIDE, not ACCENT (accent is OCT+ and the step)
