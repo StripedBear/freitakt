@@ -102,7 +102,7 @@ While playing, the repeats land on the grid of the rate (following swing, the te
 
 ## Parameter locks
 
-With KEYS off (SEL unlit) the white keys are the selected track's steps on **every page** (HOME, EDIT, FX, LFO, GLO, SAVE...), tapped and held as on SEQ; the exceptions are TRACKS with a track armed, COMP, the PRESETS list, the menu and NAME. While playing, the keys show the sheet of 16 holding the selected track's playhead (PATTERN and TRACKS keep the sheet you chose with OCT- / OCT+); while a step key is held the sheet stays put. [[OCT+]] held plus a step toggles its accent. Finger drumming needs TRACKS (a track armed) or KEYS.
+With KEYS off (SEL unlit) the white keys are the selected track's steps on **every page** (HOME, EDIT, FX, LFO, GLO, SAVE...), tapped and held as on SEQ; the exceptions are TRACKS with a track armed, COMP, the PRESETS list, the menu and NAME. A sheet chosen with OCT- / OCT+ on PATTERN or TRACKS stays on every page (`BANK n` in the top bar). In follow mode (power-on, or [[OCT+]] on the last sheet) the keys show the sheet of 16 holding the selected track's playhead while playing; while a step key is held the sheet stays put. [[OCT+]] held plus a step toggles its accent. Finger drumming needs TRACKS (a track armed) or KEYS.
 
 ### Locking a step
 

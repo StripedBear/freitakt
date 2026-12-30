@@ -209,6 +209,11 @@ static int head_text(char *b, int keys)              /* keys 0: not KEYS (draw_h
         fmt_int(b + 10, (int32_t)ls + 1);
         return 1;
     }
+    if (!keys && !ui.keys && ui.bank_pin && bank_count() > 1u && !bank_page()) {   /* the chosen bank (issue #4) */
+        str_cpy(b, "BANK ", 16);
+        fmt_int(b + 5, (int32_t)ui.bank + 1);
+        return 1;
+    }
     if (!ui.keys || !keys)
         return 0;
     str_cpy(b, mkb_kbd ? "MIDI KBD " : "KEYS ", 16);   /* (the MIDI KEYBOARD: KBD not OFF) */

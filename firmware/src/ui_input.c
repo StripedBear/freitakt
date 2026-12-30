@@ -1318,7 +1318,7 @@ static void acc_oct_poll(void)
         return;
     if (acc_oct == 1u && step_keys() && !ui.confirm && !name_on() && !pl_on() && !ui.layer && !fx_knobs) {
         if (seq_keys())
-            bank_set((int32_t)ui.bank + 1);
+            bank_step(1);
         else
             oct_up_job();                               /* STEPS elsewhere: OCT+ let go alone is the page's */
     }
@@ -1847,7 +1847,7 @@ static void ui_input(void)
                 if (b == B_OCTUP)
                     acc_oct = 1;
                 else
-                    bank_set((int32_t)ui.bank - 1);
+                    bank_step(-1);
             } else if (page_steps()) {                  /* the steps elsewhere: OCT+ held + a step key its accent,
                                                          * let go alone the page's job (no sheet paging there) */
                 if (b == B_OCTUP)

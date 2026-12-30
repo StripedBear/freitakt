@@ -43,7 +43,7 @@
 | **SMC-Mixer** | M-VAVE's Bluetooth mixer, used in DAW mode. |
 | **SRC** | an LFO slot's source (LFO1 or OFF), or COMP's key track. |
 | **KEYS / STEPS** | SEL lit: the keys play the selected track; SEL unlit: the white keys are its steps on every page. |
-| **Sheet** | a bank of 16 steps on the white keys (up to 4); on PATTERN and TRACKS chosen with OCT- / OCT+, elsewhere following the playhead while playing. |
+| **Sheet** | a bank of 16 steps on the white keys (up to 4); chosen with OCT- / OCT+ on PATTERN and TRACKS and then kept on every page; in follow mode (OCT+ past the last sheet) it follows the playhead while playing. |
 | **SYNC** | MIDI clock out (the menu's MIDI SYNC). |
 | **MIDI OUT** | the sequencer's notes out, track n on its channel (GLO MIDI OUT: OUT, TnCH). |
 | **THRU** | pass MIDI from each input to the other outputs (the menu's MIDI THRU). |

@@ -12,6 +12,11 @@ released yet are listed under Unreleased.
   renumbered the interfaces but still sent them as audio control, MIDI, audio streaming, which macOS also ignored;
   `tests/uac_test.c` now checks the order in the bytes, not only the numbers. Thanks to syndband-stack for finding it.
   The same fix was made in Skiff 2.2 and JIANT.
+- **The chosen bank stays on every page** (fix, issue #4): a bank chosen with OCT- / OCT+ on PATTERN or TRACKS is now
+  kept on SOUND and every other page, also while playing, so a parameter lock on steps 17-64 goes on the step you chose.
+  Before, the keys followed the playhead there, and a lock could land on the matching step of another bank. The top bar
+  shows `BANK n` while a bank is chosen. OCT+ on the last bank brings back follow mode (the power-on default). Thanks to
+  ukslim for the clear report and the host test.
 
 ## FREITAKT 1.1.0 - 2026-12-08
 

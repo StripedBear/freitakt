@@ -22,7 +22,7 @@ You do not need to remember button names yet: every section of the screen is rea
 
 - **Pages:** each button has several pages. Press it again, or turn [[SELECT]], to reach the next page.
 - **Tempo:** on HOME's TRACKS mode, [[SELECT]] sets the tempo. On HOME, [[KNOB 1]] does (`BPM 120`).
-- **Bank:** a track has up to 64 steps. [[OCT+]] / [[OCT-]] move between banks of 16.
+- **Bank:** a track has up to 64 steps. On PATTERN or TRACKS, [[OCT+]] / [[OCT-]] move between banks of 16. The bank you choose stays on every page (`BANK 2` in the top bar), so locks go where you expect. [[OCT+]] on the last bank lets the keys follow the playhead again.
 - **Mute, solo, select:** black keys 1 to 6 are tracks 1 to 6: hold [[SEQ]] and press one to mute it, hold [[ARP]] to solo it, hold [[SCL]] (SEL) to select it.
 - **Patterns:** hold [[GLO]] and press white key 1 to 4 to queue pattern A to D (several: a chain), or black key 1 to 8 to queue variation 1 to 8.
 - **Perform:** hold [[FX]]: the black keys are live effects (repeat, reverse, tape stop...), the white keys repeat a track's step, the knobs become FILTER / CRUSH / THROW / DEPTH.

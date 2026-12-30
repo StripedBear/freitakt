@@ -8546,7 +8546,8 @@ static void test_steps_follow(void)
     ui_frame();
     ok &= shown_bank() == 1u;                        /* stopped: the chosen sheet */
     tap(B_OCTDN);                                    /* (no paging on EDIT) */
-    ok &= ui.bank == 1u;
+    ok &= ui.bank == 1u && ui.bank_pin;
+    ui.bank_pin = 0;                                 /* the keys follow the playhead again (OCT+ past the last bank, issue #4) */
     transport_req = 1;
     ui_frame();
     ph_at(3);
@@ -9946,6 +9947,40 @@ static void test_note_algorithm(void)
     tap(B_HOME);
 }
 
+/* issue #4: a bank chosen with OCT+ on PATTERN sticks on SOUND while playing; OCT+ past the last bank follows again */
+static void bank_pin_run(int playing, uint32_t pidx, int32_t want)
+{
+    uint32_t id, st, hit = 0, n = 0; int16_t v;
+    ui_host_init();
+    ui.keys = 0;
+    drum_set_model(&trk[0], DM_FM);
+    trk[0].p[P_SLEN] = 32;
+    tap(B_SEQ); tap(B_OCTUP); tap(B_EDIT);
+    song.playing = (uint8_t)playing;
+    trk[0].seq_idx = pidx;
+    host_ticks += 600u * 1000u * FM1_TICKS_PER_US; ui_frame();
+    id = page_id(cur_page(), 3);
+    keys(1u << WHITE[1]); ui_frame();
+    host_ticks += 400u * 1000u * FM1_TICKS_PER_US; ui_frame();
+    turn(EN_K1 + 3, 5); ui_frame();
+    for (st = 0; st < 32; st++)
+        if (lock_get(0, st, id, &v)) { hit = st; n++; }
+    keys(0); ui_frame();
+    check("BANK PIN: OCT+ on PATTERN, the lock on SOUND goes on step 18 (playing or not)", n == 1 && (int32_t)hit == want);
+}
+static void test_bank_pin(void)
+{
+    bank_pin_run(0, 0, 17);
+    bank_pin_run(1, 3, 17);
+    bank_pin_run(1, 20, 17);
+    ui_host_init();
+    trk[0].p[P_SLEN] = 32;
+    tap(B_SEQ); tap(B_OCTUP);
+    check("BANK PIN: chosen", ui.bank_pin && ui.bank == 1);
+    tap(B_OCTUP);
+    check("BANK PIN: OCT+ past the last bank follows the playhead again", !ui.bank_pin && ui.bank == 0);
+}
+
 int main(void)
 {
     test_safe_start();
@@ -10154,6 +10189,7 @@ int main(void)
     test_note_default();
     test_note_held_steps();
     test_note_algorithm();
+    test_bank_pin();                                 /* issue #4 */
     printf(fails ? "ui_test: %d FAILED\n" : "ui_test: all passed\n", fails);
     return fails ? 1 : 0;
 }

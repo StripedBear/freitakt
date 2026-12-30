@@ -64,6 +64,7 @@ static struct {
     uint8_t fam_last[FAM_COUNT]; /* last page used per family */
     uint8_t bank;                /* the 16-step sheet (bank) chosen with OCT-/OCT+ on SEQ and TRACKS */
     uint8_t vbank;               /* the sheet the white keys show and address (ui_leds: shown_bank) */
+    uint8_t bank_pin;            /* a bank chosen with OCT- / OCT+ on SEQ / TRACKS: every page keeps it (issue #4) */
     uint8_t hot_col, hot_t;      /* column whose knob was just turned (its value inverted): hot_t on */
     uint32_t hot_t0;             /* .. the last turn (fm1_ticks: HOT_MS after it, off) */
     uint8_t menu;                /* 0 off, 1 the MENU's carousel (HOME held), 3 Bluetooth (BLE build: bt_page.c) */
@@ -432,10 +433,27 @@ static void bank_fix(void)                             /* LEN shortened (knob, p
         bank_set((int32_t)bank_count() - 1);
 }
 /* the sheet the white keys show and address (Model:Cycles style, 2026-11): on SEQ and TRACKS the chosen one (ui.bank:
- * OCT- / OCT+); elsewhere, while playing, the one holding the selected track's playhead (its own LEN, DIV, FIT), held
+ * OCT- / OCT+), and everywhere once chosen (ui.bank_pin, bank_step); elsewhere, while playing, the one holding the selected track's playhead (its own LEN, DIV, FIT), held
  * still while a step key is down (a lock, a copy / paste: no jump under the gesture); stopped, ui.bank. Found once a
  * frame with the LEDs (bank_poll, ui_input.c ui_leds): a press addresses the sheet its LEDs show */
-static int bank_follows(void) { return ui.home || (cur_page()->fam != FAM_SEQ && cur_page()->scope != SC_MIX); }
+static int bank_page(void) { return cur_page()->fam == FAM_SEQ || cur_page()->scope == SC_MIX; }
+static int bank_follows(void) { return !ui.bank_pin && (ui.home || !bank_page()); }
+/* OCT- / OCT+ on SEQ / TRACKS (issue #4): the bank chosen sticks on every page, so a lock on SOUND while playing goes
+ * on the step the keys were chosen for. OCT+ on the last chosen bank lets the keys follow the playhead again; from
+ * there OCT+ chooses bank 2, OCT- bank 1 */
+static void bank_step(int32_t d)
+{
+    if (ui.bank_pin && d > 0 && ui.bank + 1u >= bank_count()) {
+        ui.bank_pin = 0;
+        ui.bank = 0;
+        ui_message("KEYS FOLLOW PLAY");
+        return;
+    }
+    if (!ui.bank_pin)
+        ui.bank = 0;
+    ui.bank_pin = 1;
+    bank_set((int32_t)ui.bank + d);
+}
 static uint32_t shown_bank(void) { return bank_follows() ? ui.vbank : ui.bank; }
 static void bank_poll(void)
 {

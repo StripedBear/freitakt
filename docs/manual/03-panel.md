@@ -45,7 +45,7 @@ SEL switches the white keys between two jobs, Model:Cycles style, on every scree
 
 ## The keys
 
-- **16 white keys** (white 1 = F3 ... white 16 = G5): with KEYS off, the steps 1 to 16 of the sheet shown (up to four sheets of 16, 64 steps). On PATTERN and TRACKS the sheet is the one you chose with OCT- / OCT+; everywhere else, while playing, it follows the selected track's playhead (it stays put while you hold a step, so a lock or a copy does not jump), and stopped it is the one last chosen. HOME's status line `L` shows the sheet on the keys.
+- **16 white keys** (white 1 = F3 ... white 16 = G5): with KEYS off, the steps 1 to 16 of the sheet shown (up to four sheets of 16, 64 steps). Once you choose a sheet with OCT- / OCT+ on PATTERN or TRACKS, every page keeps it, playing or not, and the top bar shows `BANK n` on the other pages. [[OCT+]] on the last sheet returns to *follow* mode. In follow mode (the power-on default) the keys follow the selected track's playhead while playing (they stay put while you hold a step, so a lock or a copy does not jump). HOME's status line `L` shows the sheet on the keys.
 - **11 black keys** (black 1 to 11 = F#3 G#3 A#3 C#4 D#4 F#4 G#4 A#4 C#5 D#5 F#5): with [[FX]] held, live effects on the whole mix. In KEYS, the sharps. Alone they keep their page's job (a black key alone no longer queues a variation). Black keys 1 to 6 are tracks 1 to 6 for the combos below.
 - **Held buttons** change what the keys do: the combos below; [[FX]] held: black keys are effects, white keys F3 to D4 repeat a track's step (REPEAT STEP), D5 to G5 pick its rate; [[SEQ]] held: black keys mute; [[SAVE]] held: the cue map; [[OCT+]] held: a step tap sets its accent.
 
@@ -103,6 +103,6 @@ Parameter pages are **lists**: one row per knob, `NAME  value` in a large font, 
 
 - **Step keys.** A step toggles only on a short tap (released within 0.3 s with no knob turned), on the release. Held 0.3 s, an off step turns on at once, ready to edit; an on step stays on.
 - **Held step.** While a step is held, [[KNOB 1]] / [[KNOB 2]] / [[KNOB 3]] / [[KNOB 4]] set its PROB / RATCH / ACCENT / NUDGE (-50 to +50). This works on PATTERN and TRACKS; the page's own knobs rest while a step is held. On every other page a held step plus a knob is a parameter lock (see *Parameter locks* in *Playing*). [[OCT+]] held plus a step toggles that step's accent.
-- **Sheet (bank).** On PATTERN and TRACKS with KEYS off, [[OCT+]] alone (on its release) and [[OCT-]] move to the next / previous sheet of 16. Elsewhere OCT- / OCT+ keep their page jobs (OCT- the knob popup's undo, OCT+ an LFO page's RATE MODE) and the sheet follows the playhead while playing. While [[OCT+]] is held the keys show the sheet's accents.
+- **Sheet (bank).** On PATTERN and TRACKS with KEYS off, [[OCT+]] alone (on its release) and [[OCT-]] move to the next / previous sheet of 16. The chosen sheet stays on every page. [[OCT+]] on the last sheet lets it follow the playhead again. Elsewhere OCT- / OCT+ keep their page jobs (OCT- the knob popup's undo, OCT+ an LFO page's RATE MODE). While [[OCT+]] is held the keys show the sheet's accents.
 - **Knob acceleration.** With MENU ACCEL ON, turning a knob fast over a wide value speeds it up (see Settings).
 - **Safe start.** Hold [[SEQ]] while powering on: nothing is loaded, every LED is dark, Bluetooth does not autostart.
