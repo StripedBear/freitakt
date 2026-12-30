@@ -24,8 +24,8 @@ Model:Cycles workflow:
 
 | | Version | What it is |
 |---|---|---|
-| **Stable** | [1.1.0](https://github.com/StripedBear/freitakt/releases/tag/v1.1.0) | the tested release, recommended |
 | **Pre-release** | [1.2.0 beta](https://github.com/StripedBear/freitakt/releases/tag/v1.2.0-beta) | USB audio on macOS, the chosen bank stays on every page (issue #4). Not yet tested on the FM-1 by the author |
+| **Stable** | [1.1.0](https://github.com/StripedBear/freitakt/releases/tag/v1.1.0) | the tested release, recommended |
 
 The beta is for those who need the Mac fix now. If something breaks, install 1.1.0 again the same way and
 please [open an issue](https://github.com/StripedBear/freitakt/issues). All releases:
